@@ -30,7 +30,7 @@ header nav{gap:clamp(20px,3vw,64px);font-size:.92em}
 .cta{display:inline-flex;border-radius:5em;background:var(--paper);color:var(--ink);padding:.75em 1.65em;gap:1.35em;font-weight:500}
 .pad{padding:clamp(62px,7vw,152px) max(8.3vw,(100vw - 1500px)/2)}
 .start{background:#0c1b1b}
-.start,.teachers,.journal,.events,.about{display:grid;grid-template-columns:1fr 1fr;gap:7vw;align-items:start}
+.start,.teachers,.events,.about{display:grid;grid-template-columns:1fr 1fr;gap:7vw;align-items:start}
 h2{font-size:clamp(32px,3.55vw,68px);line-height:1.5;letter-spacing:-.04em}
 p{max-width:39ch;margin-top:1em;opacity:.82}
 .paths{border-top:1px solid var(--line)}
@@ -66,9 +66,27 @@ legend{margin-bottom:10px;font-weight:500}
 #age-tip:empty{display:none}
 .links{flex-wrap:wrap;gap:.7em 2em;margin-top:1.6em}
 .links .textlink{margin-top:0}
-.journal{align-items:center;overflow:hidden}
-.journal img{width:120%;margin-right:-20%;mask-image:radial-gradient(ellipse at center,#000 46%,transparent 72%);mix-blend-mode:multiply}
-.journal h2{margin-bottom:.55em}
+.journal.pad{color:#162c2a;--display:'Pejvak Siah';padding:clamp(32px,4vw,64px) max(5.5vw,(100vw - 1200px)/2)}
+.journal-head,.story-controls,.story-position{display:flex;align-items:center}
+.journal-head{justify-content:space-between;flex-wrap:wrap;gap:12px 24px;margin-bottom:clamp(18px,2.5vw,40px)}
+.journal-head h2{font:900 clamp(38px,4.5vw,64px)/1.3 var(--display),Vazirmatn,sans-serif;letter-spacing:normal}
+.journal-head a{border-radius:30px;background:#162c2a;color:#faf4e9;padding:8px 20px;font:500 16px/1.8 Vazirmatn,sans-serif}
+.journal-head a:hover{background:#843b30;color:#fff}
+.journal :focus-visible{outline-color:#843b30}
+#latest{grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:var(--story-width);overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;color-scheme:light}
+#latest li{scroll-snap-align:start}
+#latest a:focus-visible{outline-offset:-3px}
+.ready #latest{scrollbar-width:none}
+@media(prefers-reduced-motion:no-preference){#latest{scroll-behavior:smooth}}
+.story-controls{justify-content:center;gap:20px;margin-top:22px}
+.story-controls button{width:46px;height:46px;border:1px solid currentColor;border-radius:50%}
+.story-controls button:disabled{color:inherit;opacity:.36;cursor:default}
+.story-controls button:enabled:hover{background:#162c2a;color:#faf4e9}
+#previous-story svg{transform:rotate(180deg)}
+.story-position{gap:4px}
+.story-position i{width:16px;height:4px;background:#cbbfb0}
+.story-position .visible{background:#843b30}
+.guides{margin-top:36px;border-top:1px solid var(--line)}
 summary{list-style:none;cursor:pointer;font-weight:500}
 summary::-webkit-details-marker{display:none}
 summary:after{content:"+";font:300 1.3em Arial}
@@ -115,13 +133,12 @@ html:has(dialog[open]){overflow:hidden}
  .enrol{font-size:14px;padding:2px 1.15em}
  .burger{margin-left:-10px}
  .pad{padding:54px var(--gutter)}
- .start,.teachers,.journal,.events,.about,footer.pad{grid-template-columns:1fr;gap:26px}
+  .start,.teachers,.events,.about,footer.pad{grid-template-columns:1fr;gap:26px}
   .worlds{grid-template-columns:1fr;gap:32px}
  .children>div{max-width:none}
  .children{padding-top:205px}
  .children:before{inset:0 0 auto;height:235px;mask-image:linear-gradient(#000 42%,transparent)}
  #ages{gap:6px}
- .journal img{width:100%;margin:0}
  .about .links{justify-content:start}
  footer nav{grid-column:auto;display:grid;gap:0 12px}
 }

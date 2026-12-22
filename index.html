@@ -11,6 +11,7 @@
 <script>if(typeof window.IntersectionObserver==='function')document.documentElement.classList.add('defer-art')</script>
 <link rel="stylesheet" href="home.css">
 <link rel="stylesheet" href="hero.css">
+<link rel="stylesheet" href="magazine/stories.css">
 <script defer src="config.js"></script>
 <script defer src="audio.js"></script>
 <script defer src="paint.js"></script>
@@ -121,12 +122,51 @@
   <a href="https://www.pezhvakacademy.com/Fa/MasterDetails/43/حسین-پرنیا/">حسین پرنیا <small>سنتور</small><svg><use href="#arrow"/></svg></a>
  </div>
 </section>
-<section class="journal pad" id="journal">
- <img src="assets/pejvak-guide-watercolor.jpg" alt="" loading="lazy">
- <div>
-  <h2>مجلهٔ پژواک</h2>
-  <a class="textlink" href="magazine/index.html">۱۰ راهنمای یادگیری پیانو و گیتار <svg><use href="#arrow"/></svg></a>
-  <details id="guide" open>
+<section class="journal pad" id="journal" aria-labelledby="journal-title">
+ <div class="journal-head">
+  <h2 id="journal-title">مجلهٔ پژواک</h2>
+  <a href="magazine/index.html">دیدن مطالب دیگر مجله <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+ </div>
+ <ul class="story-grid" id="latest" aria-label="تازه‌ترین مطالب مجله" tabindex="0">
+  <li><a href="magazine/guitar/rhythm/index.html">
+   <img src="assets/guitar-rhythm.jpg" width="1200" height="800" alt="گیتار چوبی و مترونوم مکانیکی برای تمرین ضرب‌های منظم" loading="lazy">
+   <h3>چطور ریتم گیتار را بدون مکث بزنم؟</h3>
+   <p>یاد بگیر چطور حتی وقتی به سیم‌ها ضربه نمی‌زنی، حرکت دستت را منظم نگه داری.</p>
+   <time datetime="PT3M">۳ دقیقه مطالعه</time>
+  </a></li>
+  <li><a href="magazine/piano/coordination/index.html">
+   <img src="assets/piano-coordination.jpg" width="1200" height="800" alt="دو گروه نشانهٔ آبی و قرمز روی کلاویه‌های پیانو برای تمرین دست چپ و راست" loading="lazy">
+   <h3>۷ تمرین برای هماهنگی دو دست در پیانو</h3>
+   <p>با چهار ضرب ساده تمرین کن که دست‌ها کِی با هم بنوازند و کِی جدا از هم.</p>
+   <time datetime="PT4M">۴ دقیقه مطالعه</time>
+  </a></li>
+  <li><a href="magazine/guitar/buying/index.html">
+   <img src="assets/guitar-buying.jpg" width="1200" height="800" alt="ذره‌بین روی سیم‌ها و فرت‌های دستهٔ گیتار برای بررسی پیش از خرید" loading="lazy">
+   <h3>راهنمای خرید اولین گیتار؛ چه چیزهایی را بررسی کنم؟</h3>
+   <p>با چند نت ساده، راحتی دسته، شفافیت صدا و ثبات کوک دو گیتار را مقایسه کن.</p>
+   <time datetime="PT3M">۳ دقیقه مطالعه</time>
+  </a></li>
+  <li><a href="magazine/piano/adults/index.html">
+   <img src="assets/piano-adults.jpg" width="1200" height="800" alt="پیانوی بنفش با نیمکت و صفحهٔ نت باز در نور گرم" loading="lazy">
+   <h3>برای شروع پیانو در بزرگسالی دیر است؟</h3>
+   <p>از یک بخش کوتاه آهنگ دلخواهت شروع کن و برای روزهای شلوغ برنامهٔ تمرین بچین.</p>
+   <time datetime="PT3M">۳ دقیقه مطالعه</time>
+  </a></li>
+  <li><a href="magazine/guitar/chords/index.html">
+   <img src="assets/guitar-chords.jpg" width="1200" height="800" alt="نمای نزدیک دستهٔ گیتار با نشانه‌های دایره‌ای برای انگشت‌گذاری آکوردها" loading="lazy">
+   <h3>۵ آکورد آسان گیتار برای شروع</h3>
+   <p>از می مینور شروع کن و یاد بگیر برای عوض کردن آکوردها کدام انگشت‌ها را جابه‌جا کنی.</p>
+   <time datetime="PT3M">۳ دقیقه مطالعه</time>
+  </a></li>
+ </ul>
+ <div class="story-controls js" role="group" aria-label="مرور تازه‌ترین مطالب">
+  <button id="previous-story" aria-label="مطلب قبلی" aria-controls="latest" disabled><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+  <span class="story-position" aria-hidden="true"></span>
+  <span class="sr" id="story-range" aria-live="polite"></span>
+  <button id="next-story" aria-label="مطلب بعدی" aria-controls="latest"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+ </div>
+ <div class="guides">
+  <details id="guide">
    <summary>چگونه سازم را انتخاب کنم؟</summary>
    <p>اول به صدایی گوش بده که دوست داری دوباره بشنوی. یک قطعهٔ آشنا را با دو ساز مختلف گوش کن. کدام اجرا باعث می‌شود دلت بخواهد همان ملودی را بنوازی؟</p>
    <p>حالا به تمرین در خانه فکر کن. کجا می‌نوازی؟ چه ساعتی می‌توانی تمرین کنی؟ پیش از خرید، دربارهٔ امکان امتحان کردن ساز بپرس.</p>
