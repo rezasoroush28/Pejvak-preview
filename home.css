@@ -37,11 +37,23 @@ p{max-width:39ch;margin-top:1em;opacity:.82}
 .paths a,summary{display:flex;justify-content:space-between;gap:12px;padding:.9em 0;font-size:clamp(17px,1.55vw,30px);border-bottom:1px solid var(--line)}
 .paths small{margin-inline-start:auto;font-size:.72em;opacity:.77}
 .textlink{margin-top:1em;color:var(--accent);font-weight:500}
-.courses{background:linear-gradient(to left,#0d0606 3%,#0d0606d1 34%,transparent 65%),url(assets/stage.jpg) left center/cover no-repeat}
-.courses>div{width:45%}
+.courses.pad{--accent:#215e56;--line:#162c2a38;background:#faf4e9;color:#162c2a;padding:clamp(32px,4vw,72px) max(4.445vw,(100vw - 1500px)/2)}
+.worlds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,2.22vw,44px);margin-bottom:28px}
+.worlds a{--accent:#513963;display:grid;grid-template-columns:1fr auto;justify-items:start;align-content:start;gap:12px;color:var(--accent)}
+.worlds a[href*="/guitar/"]{--accent:#843b30}
+.courses a:focus-visible{outline-color:var(--accent)}
+.worlds img{grid-column:1/-1;width:100%;height:auto;display:block;mix-blend-mode:multiply;mask-image:linear-gradient(to right,transparent,#000 9% 91%,transparent),linear-gradient(transparent,#000 4% 96%,transparent);mask-composite:intersect}
+.worlds strong{font:900 clamp(32px,3.4vw,60px)/1.5 'Pejvak Siah',Vazirmatn,sans-serif;font-variation-settings:'DOTS' 50}
+.worlds span{display:flex;align-items:center;gap:10px;font-size:clamp(14px,1.2vw,21px)}
+.worlds a:is(:hover,:focus-visible) span{text-decoration:underline;text-underline-offset:.35em}
+@media(prefers-reduced-motion:no-preference){
+ .worlds :is(img,svg){transition:transform .42s cubic-bezier(.2,.8,.2,1)}
+ .worlds a:is(:hover,:focus-visible) img{transform:translateY(-5px)}
+ .worlds a:is(:hover,:focus-visible) svg{transform:translateX(-5px)}
+}
 .modes{display:flex;gap:1.35em;margin:1.2em 0}
 .modes [aria-current]{border-bottom:2px solid;color:var(--accent)}
-.instruments a{padding:.52em 0;font-size:clamp(21px,1.9vw,38px)}
+.paths.instruments a{padding:.52em 0;font-size:clamp(21px,1.9vw,38px)}
 .children,.journal{--paper-bg:#faf4e9;--line:#20161944;--accent:#822d22;background:var(--paper-bg);color:#281824}
 .children{position:relative;isolation:isolate}
 .children:before{content:"";position:absolute;inset:0 44% 0 0;background:url(assets/pejvak-studio-watercolor.jpg) center/cover;mask-image:linear-gradient(to right,#000 50%,transparent 99%);z-index:-1}
@@ -92,7 +104,6 @@ html:has(dialog[open]){overflow:hidden}
 @media(max-width:1000px){
  header nav{display:none}.burger{display:flex}
  .tools{gap:12px}.pad{padding-inline:6vw}
- .courses>div{width:52%}
  .children>div{max-width:55%}
  footer.pad{grid-template-columns:auto 1fr}
  footer nav{grid-column:span 2;display:flex;flex-wrap:wrap}
@@ -105,8 +116,7 @@ html:has(dialog[open]){overflow:hidden}
  .burger{margin-left:-10px}
  .pad{padding:54px var(--gutter)}
  .start,.teachers,.journal,.events,.about,footer.pad{grid-template-columns:1fr;gap:26px}
- .courses{background:linear-gradient(to bottom,transparent 15%,#0d0606 47%),url(assets/stage.jpg) left top/auto 53% no-repeat,#0d0606;padding-top:240px}
- .courses>div{width:100%}
+  .worlds{grid-template-columns:1fr;gap:32px}
  .children>div{max-width:none}
  .children{padding-top:205px}
  .children:before{inset:0 0 auto;height:235px;mask-image:linear-gradient(#000 42%,transparent)}

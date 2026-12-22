@@ -18,7 +18,7 @@
 <script defer src="home.js"></script>
 </head>
 <body>
-<a class="skip" href="#start">رفتن به مسیرهای آموزش</a>
+<a class="skip" href="#courses">رفتن به سازها و دوره‌ها</a>
 <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
  <symbol id="i-piano" viewBox="0 0 20 20"><path d="M4.75 4H15.25C17.25 4 17.75 4.5 17.75 6.5V13.5C17.75 15.5 17.25 16 15.25 16H4.75C2.75 16 2.25 15.5 2.25 13.5V6.5C2.25 4.5 2.75 4 4.75 4Z"/><path d="M6.75 4.1v6.4M10 4.1v6.4M13.25 4.1v6.4M5.25 10.5v5.4M8.5 10.5v5.4M11.5 10.5v5.4M14.75 10.5v5.4"/><</symbol>
 <symbol id="i-violin" viewBox="0 0 20 20"><path d="M8.75 6.5c-1.75 0-3 1-3 2.5 0 .75 .5 1.25 .5 1.75s-1 1-1 2.5c0 2 1.5 3.5 3.5 3.5s3.5-1.5 3.5-3.5c0-1.5-1-2-1-2.5s.5-1 .5-1.75c0-1.5-1.25-2.5-3-2.5Z"/><path d="M8.75 6.5V2.75M8 2.75h1.5M7.5 11.5V13M10 11.5V13M7.75 14.25h2M13.25 3 14.75 16.5"/><</symbol>
@@ -47,6 +47,7 @@
 </svg>
 <main>
 <section class="instrument" id="home" aria-labelledby="title">
+ <div class="playfield">
  <div class="topline">
   <a class="identity" href="#home" aria-label="آموزشگاه موسیقی پژواک"><img src="assets/03-violet.svg" alt="" width="38" height="48"><span>پژواک</span><small>آموزشگاه موسیقی</small></a>
   <div class="utilities js">
@@ -60,22 +61,14 @@
  <canvas id="surface" class="js" role="button" tabindex="0" aria-label="ساز تعاملی پژواک" aria-describedby="keys"></canvas>
  <span id="keys" class="sr">با کلیدهای جهت‌نما نت را انتخاب کنید و با کلید فاصله یا ورود بنوازید.</span>
  <div class="hint js" aria-hidden="true"><svg aria-hidden="true"><use href="#i-pulse"/></svg><span>کلیک کن و بنواز</span><span>لمس کن و بنواز</span></div>
+ </div>
  <div class="perimeter">
   <nav aria-label="مسیرهای آموزش" class="paths05">
-   <a href="#start" id="discover"><svg aria-hidden="true"><use href="#i-compass"/></svg><span>از کجا شروع کنم؟</span></a>
    <a href="#courses" id="learn"><svg aria-hidden="true" viewBox="0 0 20 20"><g><use href="#i-piano"/><use y="20"/></g></svg><span>سازها و دوره‌ها</span></a>
+   <a href="#start" id="discover"><svg aria-hidden="true"><use href="#i-compass"/></svg><span>از کجا شروع کنم؟</span></a>
    <a href="#children" id="kids"><svg aria-hidden="true"><use href="#i-orff"/></svg><span>موسیقی کودک</span></a>
   </nav>
   <a id="featured" dir="rtl" hidden><svg aria-hidden="true"><use href="#i-ticket"/></svg><span></span><svg aria-hidden="true"><use href="#i-arrow-left"/></svg></a>
- </div>
-</section>
-<section class="start pad" id="start">
- <div><h2>از کجا شروع کنم؟</h2><p>برای شروع، لازم نیست از قبل سازت را انتخاب کرده باشی.</p></div>
- <div class="paths">
-  <a href="#course-list">سازم را می‌شناسم <svg><use href="#arrow"/></svg></a>
-  <a href="#guide">برای انتخاب ساز راهنمایی می‌خواهم <svg><use href="#arrow"/></svg></a>
-  <a href="#children">برای کودکم دنبال کلاس هستم <svg><use href="#arrow"/></svg></a>
-  <a href="#contact">گفت‌وگو با مشاور <svg><use href="#arrow"/></svg></a>
  </div>
 </section>
 <section class="courses pad" id="courses">
@@ -85,13 +78,24 @@
    <a href="https://www.pezhvakacademy.com/Fa/Edu/7/آموزش-حضوری-ساز/" data-mode="in-person">حضوری</a>
    <a href="https://www.pezhvakacademy.com/Fa/Edu/4/آموزش-آنلاین-ساز/" data-mode="online">آنلاین</a>
   </div>
+  <div class="worlds instruments">
+   <a href="instruments/piano/index.html"><img src="assets/piano.jpg" width="1200" height="800" loading="lazy" alt=""><strong>پیانو</strong><span>بشنو و بنواز <svg aria-hidden="true"><use href="#arrow"/></svg></span></a>
+   <a href="instruments/guitar/index.html"><img src="assets/guitar.jpg" width="1200" height="800" loading="lazy" alt=""><strong>گیتار</strong><span>بشنو و بنواز <svg aria-hidden="true"><use href="#arrow"/></svg></span></a>
+  </div>
   <div class="paths instruments">
-   <a href="https://www.pezhvakacademy.com/Fa/ClassDetails/8/پیانو/">پیانو <svg><use href="#arrow"/></svg></a>
    <a href="https://www.pezhvakacademy.com/Fa/ClassDetails/9/ویولن/">ویولن <svg><use href="#arrow"/></svg></a>
-   <a href="https://www.pezhvakacademy.com/Fa/ClassDetails/1/گیتار/">گیتار <svg><use href="#arrow"/></svg></a>
    <a href="https://www.pezhvakacademy.com/Fa/ClassDetails/7/سه-تار/">سه‌تار <svg><use href="#arrow"/></svg></a>
   </div>
   <a id="catalog" class="textlink" href="https://www.pezhvakacademy.com/Fa/Edu/7/آموزش-حضوری-ساز/">همهٔ سازها و دوره‌ها <svg><use href="#arrow"/></svg></a>
+ </div>
+</section>
+<section class="start pad" id="start">
+ <div><h2>از کجا شروع کنم؟</h2><p>برای شروع، لازم نیست از قبل سازت را انتخاب کرده باشی.</p></div>
+ <div class="paths">
+  <a href="#course-list">سازم را می‌شناسم <svg><use href="#arrow"/></svg></a>
+  <a href="#guide">برای انتخاب ساز راهنمایی می‌خواهم <svg><use href="#arrow"/></svg></a>
+  <a href="#children">برای کودکم دنبال کلاس هستم <svg><use href="#arrow"/></svg></a>
+  <a href="#contact">گفت‌وگو با مشاور <svg><use href="#arrow"/></svg></a>
  </div>
 </section>
 <section class="children pad" id="children">
@@ -121,6 +125,7 @@
  <img src="assets/pejvak-guide-watercolor.jpg" alt="" loading="lazy">
  <div>
   <h2>مجلهٔ پژواک</h2>
+  <a class="textlink" href="magazine/index.html">۱۰ راهنمای یادگیری پیانو و گیتار <svg><use href="#arrow"/></svg></a>
   <details id="guide" open>
    <summary>چگونه سازم را انتخاب کنم؟</summary>
    <p>اول به صدایی گوش بده که دوست داری دوباره بشنوی. یک قطعهٔ آشنا را با دو ساز مختلف گوش کن. کدام اجرا باعث می‌شود دلت بخواهد همان ملودی را بنوازی؟</p>
@@ -151,7 +156,7 @@
  <div class="menuHead"><button class="icon exit" aria-label="بستن" autofocus><svg aria-hidden="true"><use href="#i-close"/></svg></button><span>فهرست</span><button class="icon" aria-label="جست‌وجو" data-dialog="lookup"><svg aria-hidden="true"><use href="#i-search"/></svg></button></div>
  <nav aria-label="فهرست اصلی">
   <a href="#start">از کجا شروع کنم؟</a><a href="#courses">سازها و دوره‌ها</a><a href="#children">موسیقی کودک</a>
-  <a href="#teachers">استادان</a><a href="#journal">مجلهٔ پژواک</a><a href="#workshops">رویدادها و کارگاه‌ها</a>
+  <a href="#teachers">استادان</a><a href="magazine/index.html">مجلهٔ پژواک</a><a href="#workshops">رویدادها و کارگاه‌ها</a>
   <a href="#about">دربارهٔ ما</a><a href="#contact">تماس با آموزشگاه</a>
   <a href="https://www.pezhvakacademy.com/Fa/Register/">ثبت‌نام</a>
  </nav>

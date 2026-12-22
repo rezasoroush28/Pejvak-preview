@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <title>آموزش گیتار از صفر | تمرین سیم‌ها، آکورد و ریتم در پژواک</title>
+ <meta name="description" content="شش سیم گیتار تعاملی را بنواز، صدای آکوردهای مختلف را مقایسه کن و با یک بازی ضرب را نگه دار. راهنمای خرید گیتار، مشاوره و دسترسی به دوره‌های گیتار پژواک.">
+ <link rel="icon" href="../../assets/03-violet.svg">
+ <link rel="stylesheet" href="../../studio.css">
+ <link rel="stylesheet" href="guitar.css">
+ <script defer src="../../studio.js"></script>
+</head>
+<body data-instrument="guitar">
+<header>
+ <a class="mark" href="../../index.html"><img src="../../assets/03-violet.svg" alt="">پژواک</a>
+ <a href="../../index.html#courses">سازها و دوره‌ها</a><a href="../../magazine/index.html">مجله پژواک</a>
+</header>
+<main>
+ <section class="intro">
+  <div>
+   <h1><small>آموزش ساز</small> گیتار</h1>
+   <p>صدای شش سیم را بشنو، جای انگشت‌ها را عوض کن و اولین ریتمت را بساز.</p>
+   <a class="play-link" href="#studio">همین‌جا گیتار بزن <span aria-hidden="true">↓</span></a>
+   <div class="actions"><a href="https://www.pezhvakacademy.com/Fa/ClassDetails/1/گیتار/">دوره‌های گیتار</a><a href="#consult">به مشاوره نیاز دارم</a></div>
+  </div>
+  <img src="../../assets/guitar.jpg" width="1200" height="800" alt="گیتار چوبی شش‌سیم میان برگ‌ها و نت‌ها در نقاشی آبرنگ کهربایی">
+ </section>
+ <section id="studio" aria-labelledby="heading">
+  <div class="bar"><h2 id="heading">ریتم در انگشتان تو</h2>
+   <button id="mute">قطع صدا</button>
+  </div>
+  <noscript><style>#studio{display:none}</style><p>برای نواختن در این صفحه جاوااسکریپت را روشن کن. راهنماها و دوره‌ها بدون آن هم در دسترس‌اند.</p></noscript>
+  <div class="chords" role="group" aria-label="انتخاب آکورد" id="chord">
+   <button data-shape="open">آزاد</button>
+   <button data-shape="Em" aria-label="می مینور">Em</button>
+   <button data-shape="Am" aria-label="لا مینور با باس می">Am/E</button>
+   <button data-shape="C" aria-label="دو ماژور با باس سل">C/G</button>
+   <button data-shape="G" aria-label="سل ماژور">G</button>
+  </div>
+  <p class="hint" id="play-help">سمت چپ روی سیم‌ها بکش. سمت راست، یک فرت را لمس کن تا صدا عوض شود. دوباره لمس کن تا سیم آزاد شود.</p>
+  <div class="neck-labels" aria-hidden="true" dir="ltr"><span>نواختن</span><span>فرت ۳</span><span>فرت ۲</span><span>فرت ۱</span></div>
+  <div class="strings" id="board" dir="ltr" role="group" aria-label="شش سیم و سه فرت گیتار" aria-describedby="play-help shortcuts"></div>
+  <div class="performance">
+   <div class="strums">
+    <button id="down" aria-keyshortcuts="ArrowDown"><b aria-hidden="true">↓</b> از بم به زیر</button>
+    <button id="up" aria-keyshortcuts="ArrowUp"><b aria-hidden="true">↑</b> از زیر به بم</button>
+   </div>
+   <output id="status" aria-live="polite">برای شروع، یک بار از بم به زیر بنواز.</output>
+  </div>
+  <div class="practice">
+   <div class="pulse">
+    <button id="game" aria-describedby="game-help">تمرین ضرب</button>
+    <label>سرعت <select id="tempo" aria-label="سرعت تمرین، ضرب در دقیقه"><option value="60">۶۰</option><option value="80" selected>۸۰</option><option value="100">۱۰۰</option><option value="120">۱۲۰</option></select></label>
+    <div class="meter" aria-hidden="true" dir="ltr"><span>۱</span><span>۲</span><span>۳</span><span>۴</span></div>
+   </div>
+   <div class="controls">
+    <button id="demo">شنیدن نمونه</button><button id="record">ضبط اجرا</button><button id="replay" disabled>بازپخش</button><button id="stop">توقف</button>
+   </div>
+  </div>
+  <p class="caption" id="game-help">بعد از چهار ضربِ شمارش، با هر ضرب یک بار بنواز. در پایان می‌بینی چند ضرب از هشت ضرب را درست زدی.</p>
+  <details><summary>راهنمای نواختن و ضبط</summary>
+   <p id="shortcuts">کلیدهای ۱ تا ۶ از نازک‌ترین سیم تا ضخیم‌ترین سیم‌اند. در بخش ساز، پیکان پایین از سیم ۶ به ۱ و پیکان بالا برعکس می‌نوازد. برای اجرای یک نت، دکمهٔ نام آن را بزن. نقطه‌ها جای انگشت روی فرت‌ها را نشان می‌دهند.</p>
+   <p>صدای ساز شبیه‌سازی شده است. ضبط فقط نت‌ها و زمان اجرای آن‌ها را در همین صفحه نگه می‌دارد، نه صدای میکروفن. با شروع ضبط تازه یا بارگذاری دوبارهٔ صفحه، اجرای قبلی پاک می‌شود.</p>
+  </details>
+ </section>
+ <section class="story">
+  <div><h2>مسیر یادگیری گیتار</h2><p>اگر آواز خواندن با همراهی ساز را دوست داری، با چند آکورد و یک ریتم ساده شروع کن. اگر بیشتر مجذوب ملودی می‌شوی، آن را روی یک سیم جست‌وجو کن. هر دو مسیر با شناخت صدای سیم‌ها شروع می‌شوند.</p></div>
+  <ol>
+   <li><strong>دو صدای «می» را مقایسه کن.</strong> «آزاد» را انتخاب کن. سیم ششم و بعد سیم اول را بزن. نام هر دو نت «می» است، اما صدای سیم اول دو اکتاو بالاتر است.</li>
+   <li><strong>آکورد را باز کن.</strong> می مینور را انتخاب کن. سیم‌های ۶، ۳، ۲ و ۱ را با فاصلهٔ مساوی بزن. آخرین صدا را کمی طولانی‌تر بشنو و بعد دوباره شروع کن.</li>
+   <li><strong>ریتم را نگه دار.</strong> روی ضرب‌های اول و سوم سیم ششم و روی ضرب‌های دوم و چهارم سیم دوم را بزن. ضبط کن و موقع بازپخش با دست ضرب بگیر. آیا پایان هر دور عجله می‌کنی؟</li>
+  </ol>
+ </section>
+ <section class="reading">
+  <div><h2>گیتار در مجله پژواک</h2><img src="../../assets/guitar-types.jpg" width="1200" height="800" alt="سه گیتار با بدنه‌های متفاوت در کنار هم" loading="lazy"></div>
+  <nav aria-label="پنج مقالهٔ گیتار">
+   <a href="../../magazine/guitar/start/index.html">یادگیری گیتار را از صفر چطور شروع کنم؟</a>
+   <a href="../../magazine/guitar/types/index.html">گیتار کلاسیک، آکوستیک یا الکتریک؟</a>
+   <a href="../../magazine/guitar/buying/index.html">راهنمای خرید اولین گیتار؛ چه چیزهایی را بررسی کنم؟</a>
+   <a href="../../magazine/guitar/chords/index.html">۵ آکورد آسان گیتار برای شروع</a>
+   <a href="../../magazine/guitar/rhythm/index.html">چطور ریتم گیتار را بدون مکث بزنم؟</a>
+  </nav>
+ </section>
+ <section class="guidance">
+  <div id="consult" tabindex="-1"><h2>گروه آموزشی گیتار</h2><p>برای انتخاب بین سبک‌ها یا بررسی سطح شروع با آموزشگاه تماس بگیر و بخواه با گروه آموزشی گیتار صحبت کنی. نام یک آهنگ محبوب، تجربهٔ قبلی و نوع سازی را که در اختیار داری بگو.</p>
+   <div class="actions"><a href="tel:+982122019354">تماس با پژواک <bdi dir="ltr">۰۲۱ ۲۲۰۱ ۹۳۵۴</bdi></a><a href="https://www.pezhvakacademy.com/Fa/ClassDetails/1/گیتار/">دوره‌های گیتار</a></div>
+  </div>
+  <div><h2>پرسش‌های رایج</h2>
+   <details><summary>برای شروع حتماً باید گیتار کلاسیک بخرم؟</summary><p>نه. صدایی که می‌خواهی، اندازهٔ ساز و راحتی دستت در انتخاب مؤثرند. اگر امکانش هست پیش از خرید بدنه‌ها و عرض دسته‌های مختلف را امتحان کن.</p></details>
+   <details><summary>چرا در این تمرین همهٔ آکوردها شش سیم دارند؟</summary><p>اینجا برای شنیدن هر شش سیم، لا مینور را با نت می و دو ماژور را با نت سل در باس می‌شنوی. در شکل رایج این دو آکورد روی گیتار، معمولاً از سیم پنجم شروع می‌کنی.</p></details>
+   <details><summary>زمان و شهریهٔ دوره را از کجا بپرسم؟</summary><p>صفحهٔ دوره‌های گیتار را ببین و برای تأیید برنامه، هزینه و ظرفیت با آموزشگاه تماس بگیر. مشاوره به معنی ثبت‌نام نیست.</p></details>
+  </div>
+ </section>
+</main>
+<footer><a href="../../index.html">خانهٔ پژواک</a><a href="../piano/index.html">آموزش ساز پیانو</a><a href="../../magazine/index.html">مجله پژواک</a></footer>
+</body>
+</html>

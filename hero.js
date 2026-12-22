@@ -119,9 +119,10 @@ Pejvak.mount=function(root,config=window.pejvakContent){
   const active=()=>visible&&!document.hidden
   function updateVisibility(){score.visible(active());renderState();refresh()}
   const observer=typeof window.IntersectionObserver==='function'?new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;updateVisibility()}):null
-  observer?.observe(root);on(document,'visibilitychange',updateVisibility)
+  const field=surface.parentElement
+  observer?.observe(field);on(document,'visibilitychange',updateVisibility)
   on(window,'pagehide',e=>{if(e.persisted){visible=false;updateVisibility()}else destroy()})
-  on(window,'pageshow',e=>{if(e.persisted){visible=root.getBoundingClientRect().bottom>0;updateVisibility()}})
+  on(window,'pageshow',e=>{if(e.persisted){visible=field.getBoundingClientRect().bottom>0;updateVisibility()}})
   function play(x,y){
     if(!active()||document.querySelector('dialog[open]'))return
     score.tap(x,y)
@@ -131,7 +132,7 @@ Pejvak.mount=function(root,config=window.pejvakContent){
       highlight?.remove()
       const spot=document.createElement('span')
       spot.className='still-note';spot.style.left=x*100+'%';spot.style.top=y*100+'%'
-      root.append(spot);highlight=spot
+      field.append(spot);highlight=spot
       setTimeout(()=>spot.remove(),460)
     }
   }

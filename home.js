@@ -45,5 +45,5 @@ if (typeof window.IntersectionObserver==='function') {
      art.unobserve(row.target)
    }
  }, { rootMargin:'240px' })
- document.querySelectorAll('.courses,.children').forEach(section=>art.observe(section))
+  document.querySelectorAll('.children').forEach(section=>art.observe(section))
 }
