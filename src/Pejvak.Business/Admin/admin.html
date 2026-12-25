@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102b29">
+  <title>مدیریت محتوای پژواک</title>
+  <link rel="icon" href="/assets/03-violet.svg">
+  <link rel="stylesheet" href="/admin/admin.css">
+  <script defer src="/admin/admin.js"></script>
+</head>
+<body>
+  <div id="shell">
+    <aside id="sidebar">
+      <div class="identity"><img src="/assets/03-violet.svg" width="46" height="50" alt=""><div>پژواک<small>مدیریت محتوا</small></div></div>
+      <nav id="navigation" aria-label="مدیریت سایت"></nav>
+      <div id="account"></div>
+    </aside>
+    <div class="workspace">
+      <header id="toolbar"></header>
+      <main>
+        <div id="notice" role="alert"></div>
+        <div id="editor"><p role="status">در حال دریافت پیش‌نویس…</p></div>
+        <noscript>برای ویرایش سایت، جاوااسکریپت را فعال کنید.</noscript>
+      </main>
+    </div>
+  </div>
+  <dialog id="library" aria-labelledby="library-title"></dialog>
+  <dialog id="confirm" aria-labelledby="question" aria-describedby="explanation">
+    <form method="dialog">
+      <h2 id="question"></h2>
+      <p id="explanation"></p>
+      <div class="actions"><button id="yes" value="yes"></button><button value="no" autofocus>انصراف</button></div>
+    </form>
+  </dialog>
+  <div id="toast" role="status"></div>
+</body>
+</html>

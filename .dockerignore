@@ -1,0 +1,12 @@
+**/bin
+**/obj
+**/App_Data
+**/TestResults
+.git
+.vs
+.env*
+.local
+tests
+**/*.user
+**/*.db*
+**/*.pfx

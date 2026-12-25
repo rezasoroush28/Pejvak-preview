@@ -1,0 +1,11 @@
+.vs/
+**/bin/
+**/obj/
+*.user
+*.suo
+.env
+.local/
+**/App_Data/
+**/TestResults/
+*.db*
+*.pfx
