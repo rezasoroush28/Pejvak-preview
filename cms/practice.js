@@ -31,8 +31,11 @@
 
   // One audio graph, and only one performing widget, even on a long lesson page.
   let audio, voice, active, pending;
+  const ringing = new Map();
   function silence() {
     pending = null;
+    for (const string of ringing.values()) string.stop();
+    ringing.clear();
     if (!voice) return;
     voice.gain.setTargetAtTime(0, audio.currentTime, .006);
     voice = null;
@@ -44,9 +47,54 @@
   document.addEventListener('visibilitychange', () => { if (document.hidden) interrupt(); });
   window.addEventListener('pagehide', interrupt);
 
+  // A short pluck excites a damped delay line. Compensate the averaging filter's
+  // half-sample delay and interpolate the fractional period, including koron.
+  function pluck(tone, string, position, strength) {
+    const rate = audio.sampleRate;
+    const period = rate / (440 * 2 ** ((tone - 9) / 12)) - .5;
+    const length = Math.floor(period), fraction = period - length;
+    const buffer = audio.createBuffer(1, Math.ceil(rate * 2.6), rate);
+    const data = buffer.getChannelData(0);
+    const pick = Math.round(length * (.28 - .23 * position));
+    const noise = new Float32Array(length);
+    for (let i = 0; i < length; i++) noise[i] = Math.random() * 2 - 1;
+    for (let i = 0; i < length; i++) {
+      const displacement = i < pick ? i / pick : (length - i) / (length - pick);
+      data[i] = displacement - .5 + .56 * (noise[i] - noise[(i + pick) % length]);
+    }
+    let previous = data[length - 1];
+    for (let i = length; i < data.length; i++) {
+      const j = i - length;
+      const delayed = data[j] * (1 - fraction) + data[j ? j - 1 : length - 1] * fraction;
+      data[i] = .496 * (delayed + previous);
+      previous = delayed;
+    }
+    const source = audio.createBufferSource(), gain = audio.createGain(), body = audio.createBiquadFilter();
+    source.buffer = buffer;
+    body.type = 'lowpass';
+    body.frequency.value = 1800 + position * 6600;
+    source.connect(body).connect(gain).connect(audio.destination);
+    const now = audio.currentTime;
+    const level = .28 * strength;
+    gain.gain.setValueAtTime(0, now);
+    gain.gain.linearRampToValueAtTime(level, now + .002);
+    gain.gain.exponentialRampToValueAtTime(.0001, now + buffer.duration);
+    // A new strike damps only this string. The other three keep resonating.
+    ringing.get(string)?.stop();
+    const note = {stop() {
+      if (gain.gain.cancelAndHoldAtTime) gain.gain.cancelAndHoldAtTime(audio.currentTime);
+      else gain.gain.cancelScheduledValues(audio.currentTime);
+      gain.gain.setTargetAtTime(0, audio.currentTime, .006);
+      source.stop(audio.currentTime + .04);
+    }};
+    ringing.set(string, note);
+    source.onended = () => { if (ringing.get(string) === note) ringing.delete(string); };
+    source.start();
+  }
+
   function sound(tones, instrument, duration) {
     const piano = instrument === 'piano';
-    const partials = piano ? [1, .32, .09, .04] : instrument === 'setar' ? [1, .55, .37, .19, .12] : [1, .4, .17];
+    const partials = piano ? [1, .32, .09, .04] : [1, .4, .17];
     const bus = audio.createGain();
     voice = bus;
     bus.gain.value = .14 / Math.sqrt(tones.length);
@@ -69,25 +117,29 @@
     });
   }
 
-  const fretX = pitch => 132 + 744 * (1 - 2 ** (-pitch / 12));
-  function setar() {
-    const frets = [0, 1, 1.5, 2, 3, 3.5, 4, 5, 6, 6.5, 7, 8, 8.5, 9, 10, 10.5, 11, 12, 13, 13.5, 14, 15, 15.5, 16];
-    return `<button type="button" class="pv-setar" aria-label="مضراب روی سیم اول سه‌تار">
-      <svg viewBox="0 0 1000 224" fill="none" stroke="currentColor" aria-hidden="true">
-        <g stroke-width="2.4" stroke-linejoin="round">
-          <path d="M620 88C709 87 783 6 874 6C1029 6 1029 218 874 218C783 218 709 137 620 136Z"/>
-          <path d="M630 94C724 88 795 15 874 15C1016 15 1016 209 874 209C795 209 724 136 630 130"/>
-          <path d="M12 88H635V136H12L21 124L9 112L21 100Z"/>
-          ${[35, 60, 85, 110].map((x, i) => `<g transform="translate(${x} 112) scale(1 ${i % 2 ? -1 : 1})"><path d="M0 23V42M-6 42Q-22 65 0 61Q22 65 6 42Z"/><circle r="5"/></g>`).join('')}
-          ${frets.map(p => `<path stroke-width="${p ? 2 : 6}" d="M${fretX(p)} 86v52"/>`).join('')}
-          <path d="M874 70h7v84h-7zM962 88v48"/>
-        </g>
-        <g opacity=".45">${Array.from({length: 7}, (_, i) => `<path d="M650 112Q${820 + i * 9} ${-42 + 22 * i} 970 112Q${820 + i * 9} ${266 - 22 * i} 650 112"/>`).join('')}</g>
-        ${[66, 158].map(y => `<g transform="translate(805 ${y})"><circle r="6"/>${Array.from({length: 12}, (_, i) => `<circle transform="rotate(${i * 30})" cy="17" r="3"/>`).join('')}</g>`).join('')}
-        ${[0, 1, 2, 3].map(i => `<path class="pv-silk" stroke-width="${1.2 + i * .38}" d="M${110 - 25 * i} 112L132 ${97 + 10 * i}H876L962 ${99 + 9 * i}"/>`).join('')}
-        <g class="pv-fret"><path d="M0 60v18" stroke-width="2"/><circle cy="97" r="14" stroke-width="4"/><circle cy="97" r="6" fill="currentColor"/></g>
-      </svg>
-    </button>`;
+  const strings = ['بم', 'مشتاق', 'زرد', 'سفید'];
+  const openTones = [-12, 0, -5, 0];
+  const stringNotes = ['دو', 'دو', 'سل', 'دو'];
+  const shortcuts = '1234567890';
+
+  function setar(choices) {
+    const flower = `<svg class="pv-flower" viewBox="-52 -52 104 104" aria-hidden="true">
+      ${Array.from({length: 12}, (_, i) => `<g transform="rotate(${30 * i})">
+        <path d="M0-12Q-12-23 0-35Q12-23 0-12Z" fill="none" stroke="currentColor"/>
+        <circle cy="-24" r="3.5"/><circle cy="-40" r="1.8"/><circle cx="9" cy="-33" r="2"/>
+      </g>`).join('')}<circle r="8"/></svg>`;
+    return `<div class="pv-setar" dir="ltr">
+      <div class="pv-board" role="group" aria-label="سیم‌های سه‌تار">
+        <div class="pv-bowl" aria-hidden="true">${flower}${flower}</div>
+        <div class="pv-neck" aria-hidden="true"></div><div class="pv-bridge" aria-hidden="true"></div>
+        ${strings.map((name, i) => `<button type="button" class="pv-wire" data-string="${i}" aria-keyshortcuts="${'ASDF'[i]}">
+          <svg viewBox="0 -25 1000 50" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H1000" vector-effect="non-scaling-stroke"/></svg>
+          <span dir="rtl">${fa(4 - i)}<b>${stringNotes[i]}</b></span>
+          ${i === 3 ? `<i class="pv-inlays" aria-hidden="true">${choices.map(t => `<i>${label(t)}</i>`).join('')}</i>` : ''}</button>`).join('')}
+      </div>
+      <div class="pv-frets" role="group" aria-label="پرده‌های سیم اول">${choices.map((t, i) =>
+        `<button type="button" dir="rtl" data-token="${t}" aria-keyshortcuts="${shortcuts[i]}" aria-label="${label(t)}، سیم اول، کلید ${fa(shortcuts[i])}">${label(t)}<small>${fa(shortcuts[i])}</small></button>`).join('')}</div>
+    </div>`;
   }
 
   function keyboard() {
@@ -123,14 +175,14 @@
     let bpm = Number.isInteger(tempo) && tempo >= 40 && tempo <= 160 ? tempo : 72;
     let muted = false;
     try { muted = localStorage.getItem('pejvakSound') === 'off'; } catch {}
-    let index = 0, selected = steps[0], playing = false, guided = false, repeat = false, finished = false;
-    let timer, deadline, release;
+    let index = 0, held = 'C4', playing = false, guided = false, repeat = false, finished = false;
+    let timer, deadline, release, tremolo;
     const widget = {pause};
     const panel = document.createElement('div');
-    panel.className = 'pv-panel';
+    panel.className = lute ? 'pv-panel pv-lute' : 'pv-panel';
     panel.lang = 'fa';
     panel.dir = 'rtl';
-    const help = lute ? 'روی دسته جای نت را بگیر یا روی کاسه مضراب بزن. کرن یعنی یک ربع‌پرده بم‌تر.'
+    const help = lute ? 'کوک و کُرُن تقریبی‌اند. جای پرده‌ها برای لمس آسان‌تر ساده شده است.'
       : solo ? 'برای نواختن، نام هر نت را بزن. کرن یعنی یک ربع‌پرده بم‌تر.'
       : instrument === 'piano' ? 'برای شنیدن آکورد، نامش را بزن. روی پیانو، شماره‌ها انگشت‌های دست راست‌اند؛ از شست شروع کن.'
       : 'از چپ به راست، از سیم بم به زیر. دایره یعنی سیم آزاد و ضربدر یعنی آن سیم را نزن. عددها شمارهٔ انگشت‌اند.';
@@ -152,9 +204,10 @@
           <button type="button" class="pv-guide" aria-pressed="false">نوبت من</button>
         </div>
         <div class="pv-message" role="status"></div>
-        <div class="pv-art">${lute ? setar() : solo ? '' : instrument === 'piano' ? keyboard() : guitar()}</div>
-        <div class="pv-bank" role="group" aria-label="${solo ? 'نت‌ها' : 'آکوردها'}" dir="ltr">${choices.map(t =>
-          `<button type="button" dir="rtl" data-token="${t}">${markup(t)}</button>`).join('')}</div>
+        <div class="pv-art">${lute ? setar(choices) : solo ? '' : instrument === 'piano' ? keyboard() : guitar()}</div>
+        ${lute ? `<div class="pv-instructions">نت‌های سیم اول را با لمس یا کشیدن عوض کن.<span>سیم‌ها از بالا: <bdi dir="ltr">A S D F</bdi> · پرده‌ها: کلیدهای ۱ تا ۰</span></div>` :
+          `<div class="pv-bank" role="group" aria-label="${solo ? 'نت‌ها' : 'آکوردها'}" dir="ltr">${choices.map(t =>
+            `<button type="button" dir="rtl" data-token="${t}">${markup(t)}</button>`).join('')}</div>`}
         <div class="pv-hint">${help}</div>
         <div class="pv-audio" role="status"></div>
       </div>`;
@@ -162,23 +215,34 @@
     const $ = selector => panel.querySelector(selector);
     const play = $('.pv-play'), loop = $('.pv-loop'), mute = $('.pv-mute'), guide = $('.pv-guide');
     const range = $('input'), trail = $('.pv-trail'), stage = $('.pv-stage');
-    const pads = [...$('.pv-bank').children], keys = [...panel.querySelectorAll('.pv-art button')];
+    const pads = [...panel.querySelectorAll('[data-token]')];
+    const inlays = [...panel.querySelectorAll('.pv-inlays i')];
+    const keys = [...panel.querySelectorAll(lute ? '.pv-wire' : '.pv-art button')];
     const message = $('.pv-message'), warning = $('.pv-audio');
+    if (lute) {
+      panel.prepend(stage);
+      panel.append($('.pv-hint'));
+      $('.pv-heading').insertBefore(message, guide);
+      $('.pv-heading').append(mute);
+    }
 
     function draw(t) {
-      selected = t;
-      $('.pv-now strong').innerHTML = markup(t);
-      for (const pad of pads) pad.setAttribute('aria-pressed', pad.dataset.token === t);
+      $('.pv-now strong').innerHTML = lute ? label(t) : markup(t);
       if (lute) {
-        const dot = $('.pv-fret');
-        dot.style.display = t === '-' ? 'none' : '';
-        if (t !== '-') {
-          const x = fretX(notes[t][0]);
-          dot.setAttribute('transform', `translate(${x} 0)`);
-          $('.pv-art').style.setProperty('--pv-origin', `${x / 10}%`);
+        if (playing && t !== '-') held = t;
+        keys[3].querySelector('b').textContent = label(held);
+        keys.forEach((key, i) => key.setAttribute('aria-label', `سیم ${fa(4 - i)}، ${strings[i]}، ${i === 3 ? label(held) : stringNotes[i]}، کلید ${'ASDF'[i]}`));
+      }
+      for (const [i, pad] of pads.entries()) {
+        pad.setAttribute('aria-pressed', pad.dataset.token === (lute ? held : t));
+        if (lute) {
+          const target = guided && pad.dataset.token === t;
+          pad.classList.toggle('pv-target', target);
+          inlays[i].classList.toggle('pv-held', pad.dataset.token === held);
+          inlays[i].classList.toggle('pv-target', target);
         }
-        keys[0].setAttribute('aria-label', `مضراب روی سیم اول سه‌تار، ${label(t)}`);
-      } else if (!solo) {
+      }
+      if (!solo) {
         keys.forEach((key, i) => {
           if (instrument === 'piano') {
             const finger = t === '-' ? null : [1, 3, 5][chords[t][1].indexOf(i)];
@@ -206,10 +270,20 @@
       $('.pv-now small').textContent = `ضرب ${fa(index + 1)} از ${fa(steps.length)}`;
       play.innerHTML = playing ? `${icon('pause')}مکث` : `${icon('play')}${finished ? 'دوباره' : 'پخش'}`;
       guide.setAttribute('aria-pressed', guided);
-      guide.textContent = guided && t === '-' ? 'یک ضرب سکوت' : 'نوبت من';
-      message.textContent = text || (guided ? `ضرب ${fa(index + 1)}؛ ${t === '-' ? '«یک ضرب سکوت» را بزن.' : `«${label(t)}» را پیدا کن.`}`
+      guide.textContent = lute ? guided ? 'پایان تمرین' : 'تمرین با راهنما' : guided && t === '-' ? 'یک ضرب سکوت' : 'نوبت من';
+      const prompt = lute && guided ? t === '-' ? 'یک ضرب صبر کن…' : `روی سیم اول «${label(t)}» را بزن.` : '';
+      message.textContent = text || prompt || (guided ? `ضرب ${fa(index + 1)}؛ ${t === '-' ? '«یک ضرب سکوت» را بزن.' : `«${label(t)}» را پیدا کن.`}`
         : playing ? index + 1 < steps.length ? `بعدی: ${label(steps[index + 1])}` : 'ضرب آخر'
+        : lute ? 'برای ریز زدن، یک سیم را نگه دار.'
         : 'برای تمرین قدم‌به‌قدم «نوبت من» را بزن.');
+      if (lute && guided && t === '-') {
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          advance();
+          if (guided) update();
+        }, 60000 / bpm);
+      }
+      if (lute && !playing && !guided && !finished && !text) showString(3);
       Array.from(trail.children).forEach((step, i) => {
         step.tabIndex = i === index ? 0 : -1;
         step.classList.toggle('pv-past', i < index || finished);
@@ -228,8 +302,20 @@
 
     function pause() {
       clearTimeout(timer);
+      clearTimeout(tremolo);
       clearStrike();
       if (active === widget) silence();
+      if (lute) {
+        for (const key of keys) {
+          cancelAnimationFrame(key.frame);
+          key.querySelector('path').setAttribute('d', 'M0 0H1000');
+          key.classList.remove('pv-ringing');
+        }
+        if (guided) {
+          guided = false;
+          update();
+        }
+      }
       if (playing) {
         playing = false;
         update('مکث؛ پخش از همین ضرب ادامه پیدا می‌کند.');
@@ -253,28 +339,32 @@
       } catch { warning.textContent = silentNotice; }
     }
 
-    function engage() {
+    function engage(manual = false) {
       if (active !== widget) interrupt();
       active = widget;
-      pause();
+      if (!manual || playing) pause();
       if (!muted) enableAudio();
     }
 
-    function strike(tones, picked) {
-      silence();
+    function strike(tones, picked, string = 3, position = .48, strength = 1) {
+      if (!lute || !tones.length) silence();
       clearStrike();
       if (!tones.length) return;
       if (!muted && audio) {
         const start = performance.now();
         const render = () => {
           if (performance.now() - start > 200) return;
-          try { sound(tones, instrument, playing ? Math.min(1.6, 60 / bpm) : 1.5); }
+          try {
+            if (lute) pluck(tones[0], string, position, strength);
+            else sound(tones, instrument, playing ? Math.min(1.6, 60 / bpm) : 1.5);
+          }
           catch { warning.textContent = silentNotice; }
         };
         if (audio.state === 'running') render();
         else pending = render;
       }
       if (playing && (muted || audio?.state !== 'running')) return;
+      if (lute) return vibrate(keys[string], position, strength);
       if (picked) picked.classList.add('pv-picked');
       else stage.classList.add('pv-struck');
       release = setTimeout(clearStrike, 310);
@@ -319,6 +409,49 @@
       }
     }
 
+    function showString(i) {
+      $('.pv-now small').textContent = `سیم ${fa(4 - i)} · ${strings[i]}`;
+      $('.pv-now strong').textContent = i === 3 ? label(held) : stringNotes[i];
+    }
+
+    function vibrate(key, position, strength) {
+      cancelAnimationFrame(key.frame);
+      const path = key.querySelector('path'), start = performance.now();
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      key.classList.add('pv-ringing');
+      function frame(now) {
+        const ms = now - start;
+        if (ms >= 470) {
+          key.classList.remove('pv-ringing');
+          path.setAttribute('d', 'M0 0H1000');
+          return;
+        }
+        if (!still) {
+          const y = 15 * strength * Math.exp(-ms / 140) * Math.sin(ms * .065);
+          path.setAttribute('d', `M0 0 Q${position * 1000} ${y} 1000 0`);
+        }
+        key.frame = requestAnimationFrame(frame);
+      }
+      key.frame = requestAnimationFrame(frame);
+    }
+
+    function pick(i, token, position, strength) {
+      engage(true);
+      if (token) held = token;
+      const target = steps[index];
+      strike([i === 3 ? notes[held][0] : openTones[i]], null, i, position, strength);
+      if (!guided) {
+        draw(held);
+        showString(i);
+        message.textContent = token ? 'برای تکرار نت، روی کاسه سیم اول را بزن.' : 'برای ریز زدن، یک سیم را نگه دار.';
+      } else if (target !== '-' && i === 3 && held === target) {
+        advance();
+        if (guided) update();
+      } else {
+        update(target === '-' ? 'این بار یک ضرب سکوت کن…' : i !== 3 ? `سیم اول، پایین‌ترین سیم را بزن.` : `«${label(held)}» زدی. حالا «${label(target)}» را بزن.`);
+      }
+    }
+
     play.onclick = () => {
       if (playing) return pause();
       engage();
@@ -331,17 +464,20 @@
     $('.pv-reset').onclick = () => {
       pause();
       index = 0;
+      held = 'C4';
       finished = guided = false;
       update();
     };
     loop.onclick = () => loop.setAttribute('aria-pressed', repeat = !repeat);
     guide.onclick = () => {
-      if (guided && steps[index] === '-') return choose('-');
+      if (!lute && guided && steps[index] === '-') return choose('-');
+      const next = !guided;
       if (active !== widget) interrupt();
+      active = widget;
       pause();
       if (finished) index = 0;
       finished = false;
-      guided = !guided;
+      guided = next;
       update();
     };
     function showSound() {
@@ -363,9 +499,10 @@
     };
     Array.from(trail.children).forEach((step, i) => {
       step.onclick = () => {
-        engage();
+        engage(lute);
         index = i;
         finished = false;
+        if (lute && !guided && steps[i] !== '-') held = steps[i];
         update();
         strike(pitches(steps[index], instrument));
       };
@@ -376,16 +513,107 @@
         trail.children[next]?.focus();
       };
     });
-    for (const pad of pads) pad.onclick = () => choose(pad.dataset.token);
     if (lute) {
-      keys[0].onclick = event => {
-        const box = keys[0].querySelector('svg').getBoundingClientRect();
-        const x = (event.clientX - box.left) * 1000 / box.width;
-        const distance = t => Math.abs(fretX(notes[t][0]) - x);
-        if (event.detail && x < 560) choose(choices.reduce((a, b) => distance(a) < distance(b) ? a : b));
-        else if (selected !== '-') choose(selected);
+      const neck = $('.pv-inlays');
+      function hold(i, position = .48) {
+        clearTimeout(tremolo);
+        if (guided) return;
+        let up = false;
+        function alternate() {
+          if (active !== widget || !root.isConnected || document.hidden || !document.hasFocus() || playing || guided) return;
+          up = !up;
+          strike([i === 3 ? notes[held][0] : openTones[i]], null, i, position, up ? .68 : .92);
+          tremolo = setTimeout(alternate, 110);
+        }
+        tremolo = setTimeout(alternate, 400);
+      }
+      function fretAt(x) {
+        const box = neck.getBoundingClientRect();
+        return box.width && x >= box.left && x < box.right ? Math.floor((x - box.left) * choices.length / box.width) : -1;
+      }
+      // Interpolate skipped rows on quick strokes. Capture per pointer so a
+      // second finger can change the melody while the first brushes the strings.
+      for (const surface of [$('.pv-board'), $('.pv-frets')]) {
+        const board = surface.classList.contains('pv-board');
+        const buttons = board ? keys : pads;
+        const strokes = new Map();
+        for (const [i, button] of buttons.entries()) {
+          button.onclick = event => {
+            if (!event.detail) pick(board ? i : 3, button.dataset.token);
+          };
+        }
+        surface.onpointerdown = event => {
+          if (event.button !== 0) return;
+          const button = event.target.closest('button');
+          if (!button) return;
+          surface.setPointerCapture(event.pointerId);
+          const box = surface.getBoundingClientRect();
+          const i = buttons.indexOf(button);
+          const position = Math.max(0, Math.min(1, (event.clientX - box.left) / (box.width * .9)));
+          const fret = board && i === 3 ? fretAt(event.clientX) : -1;
+          strokes.set(event.pointerId, {box, i, fret, time: event.timeStamp});
+          const free = !guided;
+          pick(board ? i : 3, choices[fret] || button.dataset.token, board ? position : .48);
+          if (board && free) hold(i, position);
+        };
+        surface.onpointermove = event => {
+          const stroke = strokes.get(event.pointerId);
+          if (!stroke) return;
+          const {box, i, time} = stroke;
+          const x = (event.clientX - box.left) / box.width;
+          const y = (event.clientY - box.top) / box.height;
+          if (x < 0 || x >= 1) return;
+          if (board) {
+            const first = keys[0].getBoundingClientRect();
+            const row = Math.max(0, Math.min(3, Math.floor((event.clientY - first.top) / first.height)));
+            if (row === 3 && i === row && stroke.fret >= 0) {
+              const fret = fretAt(event.clientX);
+              if (fret >= 0 && fret !== stroke.fret) {
+                stroke.fret = fret;
+                pick(3, choices[fret], x / .9);
+              }
+            }
+            if (row !== i) {
+              clearTimeout(tremolo);
+              stroke.fret = -1;
+            }
+            const strength = Math.min(1.45, .6 + Math.abs(row - i) * 52 / Math.max(1, event.timeStamp - time));
+            while (stroke.i !== row) {
+              stroke.i += Math.sign(row - i);
+              pick(stroke.i, null, Math.min(1, x / .9), strength);
+            }
+          } else if (y >= 0 && y < 1) {
+            const pad = document.elementFromPoint(event.clientX, event.clientY)?.closest('[data-token]');
+            if (!pads.includes(pad)) return;
+            stroke.i = pads.indexOf(pad);
+            if (stroke.i !== i) pick(3, pad.dataset.token);
+          }
+          if (stroke.i !== i) stroke.time = event.timeStamp;
+        };
+        surface.onlostpointercapture = event => {
+          strokes.delete(event.pointerId);
+          if (board) clearTimeout(tremolo);
+        };
+      }
+      const wireCodes = ['KeyA', 'KeyS', 'KeyD', 'KeyF'];
+      panel.onkeydown = event => {
+        if (event.ctrlKey || event.altKey || event.metaKey || event.repeat) return;
+        const string = wireCodes.indexOf(event.code);
+        const fret = shortcuts.indexOf(event.key);
+        if (string >= 0) {
+          const free = !guided;
+          pick(string);
+          if (free) hold(string);
+        } else if (fret >= 0) pick(3, choices[fret]);
+        else return;
+        event.preventDefault();
       };
-    } else if (!solo) {
+      panel.onkeyup = event => { if (wireCodes.includes(event.code)) clearTimeout(tremolo); };
+      panel.onfocusout = () => clearTimeout(tremolo);
+    } else {
+      for (const pad of pads) pad.onclick = () => choose(pad.dataset.token);
+    }
+    if (!solo) {
       for (const key of keys) key.onclick = () => {
         const tone = Number(key.dataset.pitch);
         if (!Number.isFinite(tone)) return;
