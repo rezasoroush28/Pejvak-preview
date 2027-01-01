@@ -27,13 +27,23 @@ public sealed class SiteDb(DbContextOptions<SiteDb> options) : DbContext(options
 
 public sealed class StaleRevision : Exception;
 
-public sealed class Publishing(SiteDb db, SiteRenderer renderer, Catalog media)
+public sealed class Publishing(SiteDb db, SiteRenderer renderer, Catalog media, LessonVideos videos)
 {
+    public LessonVideos Videos => videos;
     public IQueryable<Revision> Latest => db.Revisions.AsNoTracking().OrderByDescending(r => r.Version);
     public IQueryable<Revision> Published => Latest.Where(r => r.Action == "publish");
 
-    public async Task InitializeAsync()
+    public async Task InitializeAsync(bool migrateAndSeed = true)
     {
+        if (!migrateAndSeed)
+        {
+            if ((await db.Database.GetPendingMigrationsAsync()).Any())
+                throw new InvalidOperationException("Apply approved PostgreSQL migrations before starting Pejvak production.");
+            if (!await Published.AnyAsync())
+                throw new InvalidOperationException("Import an approved published revision before starting Pejvak production.");
+            return;
+        }
+
         await db.Database.MigrateAsync();
         if (!await db.Revisions.AnyAsync())
             await AppendAsync(0, "system", "publish", renderer.Seed());
@@ -46,7 +56,7 @@ public sealed class Publishing(SiteDb db, SiteRenderer renderer, Catalog media)
         var site = input ?? (action == "restore"
             ? (await Latest.SingleOrDefaultAsync(r => r.Version == source))?.Read() : current?.Read());
         if (site == null) throw new ArgumentException("نسخه پیدا نشد.");
-        SiteRules.Validate(site, media.All(), action == "publish");
+        SiteRules.Validate(site, media.All(), videos.List().Select(a => a.Id.ToString()).ToHashSet(), action == "publish");
         var document = JsonSerializer.Serialize(site, JsonSerializerOptions.Web);
         if (document.Length > 4_000_000) throw new ArgumentException("حجم محتوای سایت بیش از حد مجاز است.");
 

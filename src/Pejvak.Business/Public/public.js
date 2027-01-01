@@ -17,7 +17,30 @@
     fit();
   }
 
-  if (!$('#home')) return;
+  for (const part of all('.study-series details')) {
+    const player = part.querySelector('video');
+    if (!player) continue;
+    part.addEventListener('toggle', () => { if (!part.open) player.pause(); });
+    player.addEventListener('error', () => {
+      const message = document.createElement('p');
+      message.setAttribute('role', 'alert');
+      message.textContent = 'ویدیو پخش نشد. اتصال را بررسی کن و برای دریافت پیوند تازه صفحه را دوباره باز کن.';
+      player.after(message);
+    }, { once: true });
+    const next = part.nextElementSibling;
+    if (next) {
+      const button = document.createElement('button');
+      button.textContent = 'گام بعدی: ' + next.querySelector('summary').textContent;
+      button.onclick = () => {
+        part.open = false;
+        next.open = true;
+        next.querySelector('summary').focus();
+        next.scrollIntoView({block:'start'});
+      };
+      part.append(button);
+    }
+  }
+  if (!$('#home.instrument')) return;
   if (window.pejvakContent) {
     delete window.pejvakContent.title;
     delete window.pejvakContent.labels;
@@ -72,17 +95,32 @@
       : 'یک ریتم چهار ضربی بسازید و از کودکتان بخواهید پایان آن را تغییر دهد.');
   };
   const catalog = $('#catalog');
-  if (catalog) {
-    const modes = all('.modes a');
-    const label = catalog.firstChild.textContent;
-    for (const a of modes) a.onclick = event => {
-      event.preventDefault();
+  const modes = all('.modes a');
+  const free = $('#free-lessons');
+  if (modes.length && (catalog || free)) {
+    const label = catalog?.firstChild.textContent;
+    function select(a) {
+      const lessons = a.hash === '#free-lessons';
       modes.forEach(mode => mode.removeAttribute('aria-current'));
       a.setAttribute('aria-current', 'true');
-      catalog.href = a.href;
-      catalog.firstChild.textContent = label === 'همهٔ سازها و دوره‌ها' ? 'همهٔ دوره‌های ' + a.textContent : label;
+      if (free) {
+        free.hidden = !lessons;
+        $('#class-list').hidden = lessons;
+      }
+      if (!lessons && catalog && !a.hash) {
+        catalog.href = a.href;
+        catalog.firstChild.textContent = label === 'همهٔ سازها و دوره‌ها' ? 'همهٔ دوره‌های ' + a.textContent : label;
+      }
+    }
+    for (const a of modes) a.onclick = event => {
+      if (!catalog && !a.hash) return;
+      event.preventDefault();
+      select(a);
+      if (free) history.replaceState(null, '', a.hash || '#' + $('#course-list').parentElement.id);
     };
-    modes[0]?.click();
+    const restore = () => select(free && location.hash === '#free-lessons' ? modes.at(-1) : modes[0]);
+    restore();
+    addEventListener('hashchange', restore);
   }
   if (window.IntersectionObserver) {
     document.documentElement.classList.add('defer-art');

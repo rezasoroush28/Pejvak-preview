@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1200 800" width="1200" height="800">
+  <defs>
+    <filter id="pool"><feTurbulence type="fractalNoise" baseFrequency=".022" numOctaves="4" seed="23" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="85" xChannelSelector="R" yChannelSelector="G"/><feGaussianBlur stdDeviation="5"/></filter>
+    <filter id="edge"><feTurbulence type="fractalNoise" baseFrequency=".13" numOctaves="4" seed="12" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="6" xChannelSelector="R" yChannelSelector="B"/></filter>
+    <filter id="stock" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".013 .034" numOctaves="4" result="wash" seed="14"/><feTurbulence type="fractalNoise" baseFrequency=".46" numOctaves="3" seed="3"/>
+      <feComposite in2="wash" operator="arithmetic" k2=".55" k3=".45"/><feColorMatrix values="3 0 0 0 -1.04  3 0 0 0 -1.06  3 0 0 0 -1.1  0 0 0 0 1"/>
+    </filter>
+    <radialGradient id="wood" cx="45%" cy="46%" r="57%"><stop stop-color="#ffebb2"/><stop offset=".46" stop-color="#f8ce86"/><stop offset=".8" stop-color="#dc8b48"/><stop offset="1" stop-color="#924736"/></radialGradient>
+    <linearGradient id="bridge"><stop stop-color="#2e1d2a"/><stop offset=".22" stop-color="#9a4832"/><stop offset=".6" stop-color="#6e3130"/><stop offset="1" stop-color="#341e2c"/></linearGradient>
+    <linearGradient id="wire"><stop stop-color="#faf3d8"/><stop offset=".25" stop-color="#fffdf0"/><stop offset=".44" stop-color="#e0a04d"/><stop offset=".72" stop-color="#fffce7"/><stop offset="1" stop-color="#d89354"/></linearGradient>
+    <linearGradient id="void" x2=".25" y2="1"><stop stop-color="#160f20"/><stop offset=".65" stop-color="#311d29"/><stop offset="1" stop-color="#793731"/></linearGradient>
+    <path id="board" d="M-826 26C-833-400-408-519-48-389C252-287 488-140 850-103L880 117C521 151 383 277-38 412C-510 562-825 366-826 26Z"/>
+    <clipPath id="cut"><use xlink:href="#board"/></clipPath>
+    <g id="pore">
+      <circle cy="2" r="21" fill="#fff0b8"/><circle cy="-1" r="20" fill="#ac6336"/><circle cy="1" r="18" fill="url(#void)"/>
+      <path d="M-14-9Q-6-22 10-15" fill="none" stroke="#642f29" stroke-width="3"/>
+    </g>
+    <g id="petal">
+      <path d="M0-29Q-45-53 0-102Q40-54 0-29ZM0-140L-13-119L0-107L12-119Z" fill="#b56835" fill-opacity=".23" stroke="#98512f" stroke-width="2.4"/>
+      <path d="M0-141Q-43-123-50-84Q-34-117 0-121Q30-119 47-87Q40-124 0-141" fill="#80372b"/>
+      <path d="M-1-133L6-119L0-112L-6-119Z" fill="#2a5960"/>
+      <use xlink:href="#pore" y="-62"/>
+      <use xlink:href="#pore" transform="translate(36 -86) scale(.66)"/>
+      <use xlink:href="#pore" transform="translate(20 -48) scale(.24)"/>
+      <circle cx="49" cy="-119" r="4" fill="#58302c"/>
+    </g>
+    <g id="fiber" fill="none" stroke-linecap="round">
+      <path d="M-670 0Q-339-8-223 0T44 4T440 1L772 8M-510 26Q-260 14-132 24T164 21T678 20M-202 40Q-26 30 103 38T427 42M-461 55Q-130 61 25 53T482 60" stroke="#91472c" stroke-width="2.2"/>
+      <path d="M-557 6L-222 6L-135 14M-190 28Q-42 32 109 22M197 9L407 2M-382 48L-119 46M178 53L332 57" stroke="#fff6ce" stroke-width="4"/>
+    </g>
+    <path id="strings" d="M-730-55L-348-57L839-48M-730-18L-348-19L839-15M-730 19L-348 18L839 17M-730 54L-348 55L839 48" fill="none"/>
+  </defs>
+  <path fill="#fff8eb" d="M0 0H1200V800H0Z"/>
+  <g filter="url(#pool)">
+    <path fill="#517d77" opacity=".67" d="M219 197L571 110L810 124L947 66L842 216L1152 232L1092 357L920 459ZM30 350L838 520L661 701L474 656L244 748L62 552Z"/>
+    <path fill="#75425c" opacity=".44" d="M333 267L911 180L846 238L1152 274L979 524ZM0 398L831 600L444 695L209 593L48 618Z"/>
+    <path fill="#dc7846" opacity=".4" d="M565 210L703 40L656 149L1063 91L879 147L1096 166L886 220ZM154 532L500 617L274 729L317 650L102 692Z"/>
+  </g>
+  <g filter="url(#edge)">
+    <g transform="translate(589 398) rotate(21)">
+      <use xlink:href="#board" transform="translate(11 34)" fill="#502734" stroke="#372333" stroke-width="10"/>
+      <use xlink:href="#board" transform="translate(5 18)" fill="#9c4a30" stroke="#da9551" stroke-width="4"/>
+      <use xlink:href="#board" fill="url(#wood)" stroke="#552538" stroke-width="13"/>
+      <g clip-path="url(#cut)">
+        <path fill="#a34b2b" opacity=".26" d="M-707-398L67-309L-249-308L530-221L324-259L18-367ZM-685 310L-92 289L-245 324L330 247L87 336L311 313L-370 518Z"/>
+        <path fill="#fff0ac" opacity=".49" d="M-710-202L15-217L-335-184L447-176L179-151L292-135L-530-114ZM-465 176L372 124L306 143L696 126L76 199L170 165Z"/>
+        <g opacity=".36">
+          <use xlink:href="#fiber" y="-395"/><use xlink:href="#fiber" transform="translate(0 -328) scale(-1 1.25)"/><use xlink:href="#fiber" y="-242"/><use xlink:href="#fiber" y="-173"/><use xlink:href="#fiber" transform="translate(0 -115) scale(-1 .8)"/><use xlink:href="#fiber" y="-60"/><use xlink:href="#fiber" y="5"/><use xlink:href="#fiber" transform="translate(0 78) scale(-1 1.3)"/><use xlink:href="#fiber" y="171"/><use xlink:href="#fiber" y="237"/><use xlink:href="#fiber" transform="translate(0 310) scale(-1 1.6)"/>
+        </g>
+        <path d="M-313-257C-182-289-88-237 46-259C-124-263-151-306-313-257M-285 227C-127 181 10 252 257 201C-94 239-126 169-285 227" fill="#ad5933" opacity=".43"/>
+        <use xlink:href="#board" fill="none" stroke="#fce2a1" stroke-width="33"/>
+        <use xlink:href="#board" fill="none" stroke="#4b2532" stroke-width="24"/>
+        <use xlink:href="#board" fill="none" stroke="#f7cd86" stroke-width="20" stroke-dasharray="6 13 2 13"/>
+        <use xlink:href="#board" fill="none" stroke="#763237" stroke-width="7"/>
+      </g>
+      <g transform="translate(34 -46)">
+        <circle r="147" fill="none" stroke="#984a28" stroke-width="3"/><circle r="154" fill="none" stroke="#fff3c9" stroke-width="3"/>
+        <circle r="160" fill="none" stroke="#9a4e2e" stroke-width="2" stroke-dasharray="2 6"/>
+        <use xlink:href="#petal"/><use xlink:href="#petal" transform="rotate(45)"/><use xlink:href="#petal" transform="rotate(90)"/><use xlink:href="#petal" transform="rotate(135)"/><use xlink:href="#petal" transform="rotate(180)"/><use xlink:href="#petal" transform="rotate(225)"/><use xlink:href="#petal" transform="rotate(270)"/><use xlink:href="#petal" transform="rotate(315)"/>
+        <use xlink:href="#pore" transform="scale(1.35)"/>
+      </g>
+      <use xlink:href="#pore" transform="translate(368 -77) scale(.79)"/><use xlink:href="#pore" transform="translate(408 -96) scale(.52)"/><use xlink:href="#pore" transform="translate(408 -57) scale(.53)"/>
+      <path fill="#9b512d" opacity=".51" d="M-338-143L-266-122L-230 174L-327 161Z"/>
+      <path d="M-369-155L-297-151L-295-93Q-339-87-312-36Q-321 6-308 45Q-340 87-297 99L-291 152L-372 156Z" fill="url(#bridge)" stroke="#592936" stroke-width="5"/>
+      <path d="M-367-149L-341-153L-339 149L-365 154Z" fill="#f9d698" stroke="#68332f" stroke-width="5"/>
+      <path d="M-360-143V142M-326-139L-305-136M-326 142L-304 139" stroke="#fff3d3" stroke-width="6"/>
+      <path d="M-343-140V145" stroke="#ad552d" stroke-width="4"/>
+    </g>
+    <path stroke-linecap="round" stroke="#bb5941" stroke-width="14" opacity=".69" d="M1091 188h2M861 59h3M100 688h2M322 741h1M1138 358h2"/>
+    <path stroke-linecap="round" stroke="#3d6c70" stroke-width="9" opacity=".75" d="M985 117h3M933 127h1M182 651h1M217 704h2M1166 299h1M436 717h3"/>
+  </g>
+  <g transform="translate(589 398) rotate(21)">
+    <use xlink:href="#strings" transform="translate(4 15)" stroke="#813a26" stroke-width="8" opacity=".25"/>
+    <use xlink:href="#strings" stroke="#4a2930" stroke-width="7"/>
+    <use xlink:href="#strings" transform="translate(0 -1.1)" stroke="url(#wire)" stroke-width="4.5"/>
+    <path d="M-730 53L-348 54L839 47" stroke="#ffdb81" fill="none" stroke-width="4" stroke-dasharray="1 3"/>
+  </g>
+  <path d="M0 0H1200V800H0Z" filter="url(#stock)" style="mix-blend-mode:soft-light"/>
+  <path d="M0 0H1200V800H0Z" filter="url(#stock)" opacity=".11" style="mix-blend-mode:multiply"/>
+</svg>

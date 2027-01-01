@@ -7,7 +7,7 @@ public sealed partial class SiteRenderer(string editionRoot)
 {
     public Func<string, string?>? MediaType { get; init; }
 
-    public string? Render(Site site, string path, bool preview)
+    public string? Render(Site site, string path, bool preview, Func<string, string, string> videoSource)
     {
         if (path.EndsWith("/index.html", StringComparison.Ordinal)) path = path[..^10];
         var home = path == "/";
@@ -21,11 +21,12 @@ public sealed partial class SiteRenderer(string editionRoot)
         else original = null;
 
         using var doc = Template(folder);
-        var view = new View(doc, site, preview ? "/preview" : "", MediaType);
+        var view = new View(doc, site, preview ? "/preview" : "", MediaType, videoSource);
         view.Prepare(folder);
         if (home) view.Home();
         else if (archive) view.Archive();
         else view.Detail(page!, original);
+        view.PracticeAssets();
         return "<!doctype html>\n" + doc.DocumentElement!.OuterHtml;
     }
 
@@ -33,7 +34,7 @@ public sealed partial class SiteRenderer(string editionRoot)
     private static bool Color(string value) => Regex.IsMatch(value, @"\A#[0-9A-Fa-f]{6}\z");
 
     // A document and its indexes belong to one render, never to the shared renderer.
-    private sealed partial class View(IDocument doc, Site site, string prefix, Func<string, string?>? mediaType)
+    private sealed partial class View(IDocument doc, Site site, string prefix, Func<string, string?>? mediaType, Func<string, string, string> videoSource)
     {
         private readonly Dictionary<string, Page> pages = site.Pages.Where(p => p.Visible && IsSlug(p.Slug)).ToDictionary(p => p.Id);
         private readonly List<Section> sections = site.Sections.Where(s => s.Visible).ToList();
@@ -82,6 +83,10 @@ public sealed partial class SiteRenderer(string editionRoot)
 
         private IElement? Tool(IElement parent, string tool)
         {
+            if (tool == "setar") return Practice(parent, new Lesson
+            {
+                Instrument = "setar", Bpm = 60, Sequence = ["C4", "D4", "Dk4", "C4", "-", "Dk4", "C4", "-"]
+            }, "چهار سیم، یک سه‌تار", "روی یک سیم بزن یا انگشتت را از روی چند سیم بکش. نزدیک خرک، سمت راست کاسه، صدا روشن‌تر است.");
             if (tool is not ("piano" or "guitar")) return null;
             var frame = Add(parent, "iframe", "cms-studio");
             frame.SetAttribute("title", tool == "piano" ? "پیانوی تعاملی" : "گیتار تعاملی");
@@ -93,7 +98,7 @@ public sealed partial class SiteRenderer(string editionRoot)
         private static string Anchor(string id) => id switch
         {
             "home" or "title" or "open-menu" or "motion" or "sound" or "surface" or "keys" or
-            "learn" or "discover" or "kids" or "featured" or "course-list" or "catalog" or "ages" or "age-tip" or
+            "learn" or "discover" or "kids" or "featured" or "course-list" or "free-lessons" or "class-list" or "catalog" or "ages" or "age-tip" or
             "latest" or "previous-story" or "next-story" or "story-range" or "guide" or "adults" or "orff" or
             "contact" or "links" or "navigation" or "lookup" or "query" or "matches" or "arrow" or "menu" or
             "search" or "close" or "silent" or "pause" or "play" or "touch" => "section_" + id,
@@ -184,9 +189,12 @@ public sealed partial class SiteRenderer(string editionRoot)
                     if (archive && list.ChildElementCount == 1) img.SetAttribute("fetchpriority", "high");
                     else img.SetAttribute("loading", "lazy");
                 }
+                if (p.Kind == "lesson" && p.Lesson is { } lesson)
+                    Add(a, "span", "lesson-label", LessonLabel(lesson));
                 Add(a, archive ? "h2" : "h3", text: p.Title);
                 if (p.Summary.Length > 0) Add(a, "p", text: p.Summary);
                 if (p.Kind == "article") Duration(Add(a, "time"), p, true);
+                if (p.Kind == "lesson") Add(a, "span", "lesson-go", "شروع آموزش ←");
             }
         }
 

@@ -21,7 +21,7 @@ public static class SiteRules
             && Uri.TryCreate(target, UriKind.Absolute, out var uri) && uri.Host.Length > 0 && uri.UserInfo.Length == 0;
     }
 
-    public static void Validate(Site site, List<MediaChoice> assets, bool publish)
+    public static void Validate(Site site, List<MediaChoice> assets, HashSet<string> videos, bool publish)
     {
         var media = assets.ToDictionary(x => x.Url, x => x.Type);
         bool Picture(string url) => url == "" || media.TryGetValue(url, out var type) && type.StartsWith("image/");
@@ -38,16 +38,21 @@ public static class SiteRules
         var sections = site.Sections.Select(s => s.Id).ToHashSet();
         Check(pages.Count == site.Pages.Count && sections.Count == site.Sections.Count && pages.All(Id) && sections.All(Id), "شناسهٔ صفحه یا بخش تکراری یا نامعتبر است.");
         Check(site.Pages.Count <= 1000 && site.Sections.Count <= 100, "تعداد صفحه‌ها یا بخش‌ها بیش از حد مجاز است.");
+        var byId = site.Pages.ToDictionary(p => p.Id);
+        foreach (var section in site.Sections)
+            Check(section.Lessons.Distinct().Count() == section.Lessons.Count && section.Lessons.All(id => id != null && byId.GetValueOrDefault(id)?.Kind == "lesson"),
+                "فهرست آموزش‌های رایگان شامل درس نامعتبر یا تکراری است.");
         var paths = new HashSet<string>();
         foreach (var p in site.Pages)
         {
-            Check(p.Kind is "instrument" or "children" or "course" or "page" or "event" or "article", "نوع صفحه معتبر نیست.");
+            Check(p.Kind is "instrument" or "children" or "course" or "page" or "event" or "article" or "lesson", "نوع صفحه معتبر نیست.");
+            if (p.Kind == "lesson") ValidateLesson(p, byId, videos, publish && p.Visible);
             Check(p.Slug.Length is > 0 and <= 160 && p.Slug != "magazine" && paths.Add(p.Slug) &&
                 p.Slug.Split('/').All(Id) && p.Slug.Split('/')[0] is not ("assets" or "media" or "admin" or "tools" or "preview" or "cms" or "health"),
                 $"نشانی «{p.Title}» تکراری، رزروشده یا نامعتبر است.");
             Check(p.Title.Length <= 250 && !string.IsNullOrWhiteSpace(p.Title) && p.Summary.Length <= 3000 && p.Alt.Length <= 512 && Picture(p.Cover)
                 && p.Minutes is >= 1 and <= 1440 && p.Blocks.Count <= 200, $"مشخصات صفحهٔ «{p.Title}» را بررسی کنید.");
-            if (publish && p.Visible && p.Kind == "article")
+            if (publish && p.Visible && p.Kind is "article" or "lesson")
                 Check(p.Cover != "" && !string.IsNullOrWhiteSpace(p.Alt) && !string.IsNullOrWhiteSpace(p.Summary), $"«{p.Title}» به خلاصه، تصویر و متن جایگزین نیاز دارد.");
             Check(!p.Blocks.Contains(null!) && p.Blocks.Count(x => x.Kind == "original") <= 1, "هر صفحه فقط یک بخش اصلی دارد.");
         }
@@ -59,7 +64,7 @@ public static class SiteRules
                 : block.Kind == "original"), "نوع بخش معتبر نیست.");
             Check(block.Title.Length <= 250 && block.Text.Length <= 50000 && (block.Color == "" || Color(block.Color))
                 && (block.Background == "" || Color(block.Background)), "متن یا رنگ بخش را بررسی کنید.");
-            Check(block.Tool is "" or "piano" or "guitar" && (block.Media == "" || media.ContainsKey(block.Media)), "ابزار یا رسانه را بررسی کنید.");
+            Check(block.Tool is "" or "piano" or "guitar" or "setar" && (block.Media == "" || media.ContainsKey(block.Media)), "ابزار یا رسانه را بررسی کنید.");
             Check(block.Items.All(pages.Contains) && block.Items.Distinct().Count() == block.Items.Count, "فهرست شامل صفحهٔ حذف‌شده یا تکراری است.");
         }
         foreach (var link in site.Menu.Concat(site.Buttons).Concat(blocks.SelectMany(b => b.Links)))
@@ -67,5 +72,31 @@ public static class SiteRules
             Check(link is not null && link.Label.Length is > 0 and <= 150 && link.Style is "primary" or "outline" or "plain" && link.Target.Length <= 2048
                 && Target(link.Target, pages, sections), $"عنوان یا مقصد پیوند «{link?.Label}» را بررسی کنید.");
         }
+    }
+
+    private static void ValidateLesson(Page page, Dictionary<string, Page> pages, HashSet<string> videos, bool publishing)
+    {
+        var lesson = page.Lesson ?? throw new ArgumentException("مشخصات درس را کامل کنید.");
+        var instrument = pages.GetValueOrDefault(lesson.Instrument);
+        Check(lesson.Instrument == "" && !publishing || instrument?.Kind == "instrument" && (!publishing || instrument.Visible),
+            $"ساز مرتبط با «{page.Title}» را انتخاب و پیش از انتشار نمایان کنید.");
+        if (lesson.Course != "")
+        {
+            var course = pages.GetValueOrDefault(lesson.Course);
+            Check(course != page && (course?.Kind == "course" || course is { Kind: "lesson", Lesson.Mode: "video" } && course.Lesson.Instrument == lesson.Instrument),
+                "دورهٔ مرتبط باید یک دوره یا آموزش ویدیویی همین ساز باشد.");
+        }
+        Check(lesson.Mode is "solo" or "chord" or "video" && lesson.Bpm is >= 40 and <= 160 && lesson.Sequence.Count <= 64 && lesson.Steps.Count <= 60
+            && (lesson.Mode != "video" || lesson.Sequence.Count == 0) && lesson.Hint.Length <= 512,
+            "نوع درس، سرعت، تعداد ضرب‌ها یا تعداد گام‌ها معتبر نیست.");
+        if (lesson.Mode == "chord")
+            Check(lesson.Instrument is "" or "guitar" or "piano", "برای تمرین آکورد، گیتار یا پیانو را انتخاب کنید.");
+        Check(lesson.Sequence.All(t => t == "-" || (lesson.Mode == "chord" ? t is "C" or "Dm" or "Em" or "F" or "G" or "Am"
+            : t is "C4" or "D4" or "Dk4" or "E4" or "Ek4" or "F4" or "G4" or "A4" or "B4" or "C5")), "نت یا آکورد نامعتبر است.");
+        if (publishing) Check(lesson.Mode == "video" ? lesson.Steps.Count > 0 : lesson.Sequence.Any(t => t != "-"),
+            $"«{page.Title}» به تمرین یا گام ویدیویی نیاز دارد.");
+        foreach (var step in lesson.Steps)
+            Check(step != null && step.Title.Length <= 250 && step.Text.Length <= 5000 && (step.Video == "" && !publishing || videos.Contains(step.Video))
+                && (!publishing || !string.IsNullOrWhiteSpace(step.Title)), $"عنوان و ویدیوی گام‌های «{page.Title}» را بررسی کنید.");
     }
 }

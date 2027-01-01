@@ -158,8 +158,20 @@ public sealed partial class SiteRenderer
         {
             intro.Id = "course-list";
             var modes = section.Links.Take(2).Where(l => l.Target.StartsWith("https://www.pezhvakacademy.com/Fa/Edu/", StringComparison.Ordinal)).ToList();
-            if (modes.Count == 2) Actions(Add(intro, "div", "modes"), modes);
-            else modes.Clear();
+            if (modes.Count != 2) modes.Clear();
+            var nav = Add(intro, "nav", "modes");
+            nav.SetAttribute("aria-label", "شیوهٔ آموزش");
+            Actions(nav, modes);
+            var lessons = (section.Lessons.Count == 0 ? pages.Values.Where(p => p.Kind == "lesson").Take(3)
+                : section.Lessons.Where(pages.ContainsKey).Select(id => pages[id])).ToArray();
+            if (lessons.Length > 0)
+            {
+                if (nav.ChildElementCount == 0) Add(nav, "a", text: "سازها").SetAttribute("href", "#class-list");
+                Add(nav, "a", text: "آموزش‌های رایگان").SetAttribute("href", "#free-lessons");
+            }
+            var container = intro;
+            intro = Add(container, "div");
+            intro.Id = "class-list";
             var worlds = Add(intro, "div", "worlds instruments");
             foreach (var p in Selected(section))
             {
@@ -178,6 +190,8 @@ public sealed partial class SiteRenderer
             }
             if (worlds.ChildElementCount == 0) worlds.Remove();
             var rest = section.Links.Skip(modes.Count).ToList();
+            if (section.Items.Contains("setar") && pages.ContainsKey("setar"))
+                rest.RemoveAll(l => l.Target == "https://www.pezhvakacademy.com/Fa/ClassDetails/7/سه-تار/");
             var catalog = rest.LastOrDefault();
             if (modes.Count == 2 && catalog?.Target == modes[0].Target)
             {
@@ -191,6 +205,12 @@ public sealed partial class SiteRenderer
                 }
             }
             else Paths(intro, rest).ClassList.Add("instruments");
+            if (lessons.Length > 0)
+            {
+                var free = Add(container, "div");
+                free.Id = "free-lessons";
+                Cards(Add(free, "ul", "story-grid"), lessons);
+            }
         }
 
         private IElement Paths(IElement parent, IEnumerable<Link> links, bool teachers = false)

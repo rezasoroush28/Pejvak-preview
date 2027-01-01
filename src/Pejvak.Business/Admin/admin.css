@@ -108,6 +108,26 @@ main{max-width:1180px;margin:auto;padding:34px var(--edge) 100px}
 .fields{border-top:1px solid var(--line)}
 .refs{padding-block:16px;border-block:1px solid var(--line)}
 .refs .subcard{padding-block:6px}
+.refs+.refs{border-top:0;padding-top:0}
+.examples>div{flex:1 1 380px}
+#examples-result{flex-basis:100%}
+#examples-result:empty{display:none}
+.token-bank{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px}
+.token-bank button{flex-direction:column;gap:1px;padding:8px 4px;line-height:1.6;color:var(--green);background:#edf8f3;border-color:#d2ebdf}
+.token-bank [data-token="-"]{color:var(--violet);background:var(--lilac);border-color:transparent}
+.token-bank bdi,.beats bdi{font-size:.9rem;font-weight:600}
+.beats{margin:0;padding:4px;list-style:none;max-height:19rem;overflow:auto;scroll-padding:4px;border:1px solid var(--line);border-radius:14px}
+.beats:empty{display:none}
+.beats li{padding:5px 7px;border-radius:10px}
+.beats li:nth-child(odd){background:var(--soft)}
+.beats li:focus-within{background:var(--lilac)}
+.beats .number{height:32px;width:32px;font-size:.92rem;margin-inline-end:8px}
+.beats bdi{color:var(--muted);margin-inline-start:5px}
+.lesson-step{gap:12px}
+.lesson-step h3{color:var(--violet)}
+.step-video{align-items:end;gap:12px}
+.step-video label{flex:1 1 240px}
+.step-video button{min-height:46px}
 .asset{gap:12px}
 .thumb,.art{display:grid;place-items:center;background:#eef0eb;color:var(--muted);overflow:hidden}
 .thumb{width:58px;height:52px;flex:none;border-radius:10px}
@@ -196,6 +216,10 @@ body:has(dialog[open]){overflow:hidden}
   .asset button .icon:not(.square .icon){display:none}
   .fields .compact{gap:0}
   .links .between{gap:4px}
+  .token-bank{grid-template-columns:repeat(auto-fit,minmax(74px,1fr));gap:6px}
+  .beats li{padding-inline:3px}
+  .beats bdi{display:block;margin:0}
+  .step-video button{flex:auto}
   input,select,textarea{font-size:16px}
   .tiles{grid-template-columns:repeat(auto-fill,minmax(min(172px,100%),1fr));gap:10px}
   .tile>.stack{padding:12px}

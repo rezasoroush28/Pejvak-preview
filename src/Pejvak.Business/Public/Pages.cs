@@ -34,10 +34,21 @@ public sealed partial class SiteRenderer
             {
                 parent.TextContent = "";
                 var cover = Add(parent, "div", "cover");
-                Add(cover, "h1", text: page.Title);
-                if (page.Kind == "article") Duration(Add(cover, "time"), page, true);
-                if (page.Summary.Length > 0) Add(cover, "p", "cms-text", page.Summary);
+                var lead = cover;
+                if (page.Kind == "lesson" || page.Id == "setar" || page.Kind == "article")
+                {
+                    cover.ClassName = "study-cover";
+                    lead = Add(cover, "div");
+                    Add(lead, "span", "lesson-label", page.Kind == "lesson" && page.Lesson is { } l ? "آموزش رایگان  /  " + LessonLabel(l)
+                        : page.Kind == "article" ? Magazine : "سازهای ایرانی  /  زهی زخمه‌ای");
+                }
+                Add(lead, "h1", text: page.Title);
+                if (page.Kind == "article") Duration(Add(lead, "time"), page, true);
+                if (page.Summary.Length > 0) Add(lead, "p", "cms-text", page.Summary);
                 Artwork(cover, page.Cover, page.Alt);
+                if (page.Kind == "lesson" && page.Lesson is { } lesson) LessonBody(parent, lead, page, lesson);
+                if (page.Id == "setar" && page.Blocks.Any(b => b.Visible && b.Tool == "setar"))
+                    Add(lead, "a", "study-link", "سه‌تار بزن ←").SetAttribute("href", "#studio");
                 var back = page.Kind == "article" ? "/magazine/" : "/";
                 foreach (var a in doc.QuerySelectorAll("a[href='../index.html']"))
                 {
@@ -71,7 +82,7 @@ public sealed partial class SiteRenderer
                 foreach (var node in body) node.Remove();
             }
 
-            if (page.Kind == "article") ArticleMetadata(page);
+            if (page.Kind is "article" or "lesson") ArticleMetadata(page);
             else if (doc.QuerySelector("script[type='application/ld+json']") is { } article)
             {
                 article.Remove();
@@ -94,7 +105,17 @@ public sealed partial class SiteRenderer
                 else if (block.Kind != "original")
                     BlockContent(Add(parent, "section", "cms-block"), block);
             }
-            if (parent.QuerySelector("iframe.cms-studio") is { } studio) studio.Id = "studio";
+            if (page.Kind == "instrument")
+            {
+                var lessons = pages.Values.Where(p => p.Kind == "lesson" && p.Lesson?.Instrument == page.Id).ToArray();
+                if (lessons.Length > 0)
+                {
+                    var shelf = Add(parent, "section", "cms-block lesson-shelf");
+                    Add(shelf, "h2", text: "آموزش‌های رایگان " + page.Title);
+                    Cards(Add(shelf, "ul", "story-grid"), lessons);
+                }
+            }
+            if (parent.QuerySelector("iframe.cms-studio, .pv-practice") is { } studio) studio.Id = "studio";
             else doc.QuerySelector(".play-link")?.Remove();
         }
 
@@ -117,7 +138,8 @@ public sealed partial class SiteRenderer
             data.SetAttribute("type", "application/ld+json");
             data.TextContent = JsonSerializer.Serialize(new Dictionary<string, object?>
             {
-                ["@context"] = "https://schema.org", ["@type"] = "Article", ["headline"] = page.Title,
+                ["@context"] = "https://schema.org", ["@type"] = page.Kind == "lesson" ? "LearningResource" : "Article", ["headline"] = page.Title,
+                ["name"] = page.Title, ["url"] = page.Url, ["isAccessibleForFree"] = true,
                 ["description"] = page.Summary, ["inLanguage"] = "fa", ["image"] = Media(page.Cover) ? page.Cover : null,
                 ["articleSection"] = doc.QuerySelector("meta[property='article:section']")?.GetAttribute("content"),
                 ["publisher"] = new Dictionary<string, string> { ["@type"] = "Organization", ["name"] = Name },

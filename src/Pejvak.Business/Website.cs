@@ -7,26 +7,30 @@ using Pejvak.Storage;
 
 namespace Pejvak.Business;
 
+public sealed class PublicWebsite;
+
 public static class Website
 {
     public static void MapWebsite(this WebApplication app, string edition)
     {
+        var site = app.MapGroup("").WithMetadata(new PublicWebsite());
         // Never serve template HTML directly: an unpublished page must also disappear at /index.html aliases.
         var types = new FileExtensionContentTypeProvider();
         foreach (var file in Directory.EnumerateFiles(edition, "*", SearchOption.AllDirectories)
                      .Where(f => Path.GetExtension(f) is ".css" or ".js" or ".woff2" or ".svg" or ".jpg" or ".jpeg" or ".png" or ".webp"))
             Asset("/" + Path.GetRelativePath(edition, file).Replace('\\', '/'), file);
-        foreach (var name in new[] { "public.js", "public.css" })
+        foreach (var name in new[] { "public.js", "public.css", "practice.js", "practice.css" })
             Asset("/cms/" + name, Path.Combine(AppContext.BaseDirectory, "Public", name));
 
         void Asset(string route, string file)
         {
             if (types.TryGetContentType(file, out var type))
-                app.MapMethods(route, ["HEAD", "GET"], () => Results.File(file, type));
+                site.MapMethods(route, ["HEAD", "GET"], () => Results.File(file, type));
         }
 
-        app.MapMethods("/media/{id:guid}", ["HEAD", "GET"], (Guid id, IMediaLibrary library) =>
+        site.MapMethods("/media/{id:guid}", ["HEAD", "GET"], (Guid id, IMediaLibrary library) =>
             library.Open(id) is { } media ? Results.Stream(media.Content, media.Type, enableRangeProcessing: true) : Results.NotFound());
+        site.MapMethods("/cms/play/{ticket}", ["HEAD", "GET"], (HttpContext ctx, Publishing pub, string ticket) => pub.Videos.Play(ctx, pub, ticket));
 
         foreach (var tool in new[] { "piano", "guitar" })
         {
@@ -38,24 +42,24 @@ public static class Website
                 <style>body{margin:0} #studio{border:0;padding:12px 4px}</style>
                 <script defer src="/studio.js"></script><body data-instrument="{{tool}}">{{doc.QuerySelector("#studio")!.OuterHtml}}</body></html>
                 """;
-            app.MapGet("/tools/" + tool, () => Results.Content(html, "text/html; charset=utf-8"));
+            site.MapGet("/tools/" + tool, () => Results.Content(html, "text/html; charset=utf-8"));
         }
 
         app.MapGet("/preview/{**path}", (HttpContext ctx, Publishing pub, SiteRenderer renderer) =>
-            Render(ctx.Request.Path.Value!["/preview".Length..], pub.Latest, renderer, true)).RequireAuthorization();
-        app.MapGet("/{**path}", (HttpContext ctx, Publishing pub, SiteRenderer renderer) =>
-            Render(ctx.Request.Path.Value!, pub.Published, renderer, false));
+            Render(ctx, ctx.Request.Path.Value!["/preview".Length..], pub, renderer, true)).RequireAuthorization();
+        site.MapGet("/{**path}", (HttpContext ctx, Publishing pub, SiteRenderer renderer) =>
+            Render(ctx, ctx.Request.Path.Value!, pub, renderer, false));
     }
 
-    private static async Task<IResult> Render(string path, IQueryable<Revision> revisions, SiteRenderer renderer, bool preview)
+    private static async Task<IResult> Render(HttpContext ctx, string path, Publishing pub, SiteRenderer renderer, bool preview)
     {
         if (path.Length == 0 || !path.EndsWith('/') && !path.EndsWith("/index.html"))
         {
             if (path.Contains('.') || path.StartsWith("//")) return Results.NotFound();
             path += "/";
         }
-        var revision = await revisions.FirstAsync();
-        var html = renderer.Render(revision.Read(), path, preview);
+        var revision = await (preview ? pub.Latest : pub.Published).FirstAsync(ctx.RequestAborted);
+        var html = renderer.Render(revision.Read(), path, preview, (id, video) => pub.Videos.Source(ctx, preview, id, video));
         return html is null ? Results.NotFound() : Results.Content(html, "text/html; charset=utf-8");
     }
 }

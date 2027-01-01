@@ -48,6 +48,31 @@ iframe.cms-studio,iframe.cms-studio#studio{height:720px;max-height:none;border:n
 .story-position{flex-wrap:wrap;max-width:55%}
 .story-position i{flex-shrink:1}
 .reading nav,.paths,.links,.cms-section>*,.cms-block>*{min-width:0}
+.courses .modes{flex-wrap:wrap;gap:.25em clamp(14px,3vw,36px);border-bottom:1px solid var(--line)}
+.courses .modes a{min-height:48px;font-weight:500}
+.courses .modes a[aria-current]{border-bottom:3px solid;color:#215e56}
+.courses .modes a[href='#free-lessons']{color:#843b30}
+.courses .worlds a[href*='/setar/']{--accent:#215e56}
+@media(min-width:960px){.worlds:has(>:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:761px) and (max-width:959px){.worlds:has(>:nth-child(3):last-child)>:last-child{grid-column:1/-1;width:52%;justify-self:center}}
+#free-lessons,.lesson-shelf{scroll-margin-top:7rem}
+.lesson-shelf .story-grid{margin-top:1.6rem}
+.lesson-label,.lesson-go{font:500 .94rem/1.85 Vazirmatn,sans-serif;color:#843b30}
+.lesson-label{margin-top:1rem;display:block}
+.lesson-go{margin-top:auto;color:#215e56;border-top:1px solid #162c2a38;padding-block:.65rem}
+.study-cover{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:4%;padding-block:clamp(1rem,4vw,3rem)}
+.study-cover h1{font-size:clamp(2rem,3.5vw,3.3rem);line-height:1.5;margin:.3em 0}
+.study-cover p,.study-series p{max-width:60ch;color:#425652;font-size:1.08rem;line-height:2}
+.study-cover img{grid-column:auto;min-width:0;margin:0;mix-blend-mode:multiply;max-height:26rem;mask-image:radial-gradient(ellipse,#000 58%,transparent 76%)}
+.study-link,.study-series button{border:0;border-bottom:1px solid;color:#843b30;font:500 1.05rem/2 Vazirmatn,sans-serif;min-height:44px;background:none;cursor:pointer;margin:1em 0 0 1.25em}
+.study-series{counter-reset:lesson;margin-block:2rem}
+.study-series details{border-bottom:1px solid var(--rule);padding-block:1rem;counter-increment:lesson}
+.study-series summary{cursor:pointer;font:500 1.15rem/2.4 Vazirmatn,sans-serif;color:#215e56}
+.study-series summary:before{content:counter(lesson,persian) '  /  ';color:#843b30}
+.study-series video{width:min(100%,56rem);max-height:70vh;aspect-ratio:16/9;background:#0c1b1b;display:block;margin-top:1rem}
+.pv-practice{grid-column:1/-1;min-width:0}
+.pv-practice>ol{display:flex;gap:1em;list-style:none;flex-wrap:wrap}
+@media(max-width:700px){.study-cover{display:flex;flex-direction:column-reverse;align-items:stretch;gap:0}.study-cover img{max-height:13rem}.study-cover p{font-size:1rem}.courses .modes{font-size:.92rem}}
 @media(max-width:760px){
   .playfield.cms-play{grid-template-columns:100%;grid-template-rows:auto auto 1fr}
   .cms-play #title span{display:inline;font-size:1em}

@@ -6,7 +6,7 @@ using System.Text.Json;
 namespace Pejvak.Storage;
 
 /// <summary>Use a private, application-owned volume outside the web root with atomic same-volume renames.</summary>
-public sealed class LocalMediaLibrary(string root) : IMediaLibrary
+public sealed class LocalMediaLibrary(string root, string? requiredType = null) : IMediaLibrary
 {
     public const int MaxFileBytes = 32 * 1024 * 1024;
     private const string Metadata = "asset.json";
@@ -79,6 +79,7 @@ public sealed class LocalMediaLibrary(string root) : IMediaLibrary
                 var checksum = await CopyAndHashAsync(file, output, ct);
                 await output.FlushAsync(ct);
                 var type = new MediaSignatures(output).Detect() ?? throw new ArgumentException(InvalidFile);
+                if (requiredType != null && type != requiredType) throw new ArgumentException(InvalidFile);
                 if (!MediaSignatures.MatchesName(type, name))
                     throw new ArgumentException(InvalidExtension);
                 asset = new Asset(id, name, alt, tags, type, output.Length, checksum, DateTimeOffset.UtcNow);

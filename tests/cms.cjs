@@ -34,20 +34,27 @@ async function exercise(browser) {
   const state = async tab => (await get('/admin/api/state', 200, tab.request)).json();
   const original = await state(admin);
   assert.equal(original.version, 1, 'Test requires an unused database');
-  assert.equal(original.site.pages.length, 14);
+  assert.equal(original.site.pages.length, 21);
+  assert.equal(original.site.pages.filter(p => p.kind === 'lesson').length, 4);
   assert.equal(original.site.brand.height, 78);
   assert.equal(original.site.brand.hero, 'musical');
   assert(original.site.sections.length >= 7 && original.site.buttons.length && original.site.menu.length);
   assert.equal(await editor.locator('[data-action=publish]').count(), 0);
   const post = async (action, data, status = 200, tab = admin, csrf = true) => {
     const headers = csrf ? { 'X-CSRF': (await state(tab)).token } : {};
-    const response = await tab.request.post('/admin/api/' + action, { headers, ...(action === 'media' ? { multipart: data } : { data }) });
+    const response = await tab.request.post('/admin/api/' + action, { headers, ...(['media','lesson-video'].includes(action) ? { multipart: data } : { data }) });
     assert.equal(response.status(), status, `${action}: ${response.status()} ${response.ok() ? '' : (await response.text()).slice(0, 300)}`);
     if (response.ok()) return response.json();
   };
   await post('publish', { version: 1 }, 400, admin, false);
   await post('publish', { version: 1 }, 403, editor);
   await post('media', {}, 403, editor);
+  await post('lesson-video', {}, 403, editor);
+  await get('/admin/api/lesson-examples', 401);
+  assert.equal((await (await get('/admin/api/lesson-examples', 200, admin.request)).json()).pages.length, 7);
+  const invalid = structuredClone(original.site);
+  invalid.pages.find(p => p.id === 'setar-echo').lesson.mode = 'chord';
+  await post('save', { version: 1, site: invalid }, 422);
   await post('save', { version: 1, site: { pages: [null] } }, 422);
   for (const path of ['/', '/magazine/', ...original.site.pages.map(p => `/${p.slug}/`)]) {
     await get(path);
@@ -73,17 +80,48 @@ async function exercise(browser) {
         await admin.keyboard.press('Escape');
         await admin.click('#next-story');
         await admin.waitForFunction(() => document.querySelector('#latest').scrollLeft < 0);
-      } else if (path === '/magazine/') assert.equal(await admin.locator('.story-grid li').count(), 10);
+        await admin.click('.modes a[href="#free-lessons"]');
+        assert.equal(await admin.locator('#free-lessons a:visible').count(), 3);
+        assert.equal(await admin.locator('#class-list:visible').count(), 0);
+        await admin.click('.modes a:first-child');
+        assert.equal(await admin.locator('.worlds a:visible').count(), 3);
+      } else if (path === '/magazine/') assert.equal(await admin.locator('.story-grid li').count(), 12);
       else if (path.startsWith('/instruments/')) {
         const keys = admin.frameLocator('iframe.cms-studio').locator('button[data-note]');
         await keys.first().click();
         assert.equal(await keys.count(), path.includes('piano') ? 13 : 6);
       }
     }
+    for (const path of ['/instruments/setar/', '/magazine/setar/koron/', '/lessons/guitar/jazireh/', '/lessons/piano/ghoroub/', '/lessons/setar/echo/']) {
+      await admin.goto(path);
+      await admin.evaluate(() => document.fonts.ready);
+      assert(await admin.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${path} overflows at ${width}`);
+      assert.equal(await admin.locator('h1').count(), 1);
+      if (!path.startsWith('/magazine')) await admin.waitForSelector('.pv-practice button');
+      if (path === '/instruments/setar/') {
+        assert.equal(await admin.locator('.pv-wire').count(), 4);
+        assert.equal(await admin.locator('.pv-frets button').count(), 10);
+        await admin.click('.pv-mute');
+        await admin.click('.pv-guide');
+        await admin.keyboard.press('1');
+        await admin.keyboard.press('f');
+        assert.equal(await admin.locator('.pv-past').count(), 1, 'Repeating the held note must not play the next target');
+        assert.equal(await admin.locator('.pv-frets .pv-target').getAttribute('data-token'), 'D4');
+        await admin.click('[data-token="D4"]');
+        assert.equal(await admin.locator('.pv-past').count(), 2);
+        await admin.click('.pv-reset');
+        assert.equal(await admin.locator('.pv-past').count(), 0);
+      }
+      if (path.startsWith('/lessons')) {
+        const json = JSON.parse(await admin.locator('script[type="application/ld+json"]').textContent());
+        assert.equal(json['@type'], 'LearningResource');
+        assert.equal(await admin.locator('.study-link').first().getAttribute('href'), `/instruments/${path.split('/')[2]}/`);
+      }
+    }
     await admin.goto('/admin');
   }
   assert.deepEqual(errors, []);
-  console.log('PASS: roles, assets, 16 public and preview routes, responsive CMS, magazine and instruments');
+  console.log('PASS: roles, assets, 23 public and preview routes, responsive CMS, lessons, magazine and instruments');
 
   await nav(editor, 'brand');
   await editor.fill('[data-field="brand.slogan"]', 'Draft only');
@@ -107,6 +145,7 @@ async function exercise(browser) {
 
   const site = updated.site;
   site.pages.find(p => p.id === 'piano').visible = false;
+  site.pages.find(p => p.id === 'lesson-ghoroub').visible = false;
   site.pages.push({ id: 'sample', title: 'Sample', slug: 'qa/sample', blocks: [{ kind: 'tool', tool: 'guitar', media: url }] });
   site.menu.unshift({ label: 'Sample', target: 'page:sample' });
   site.brand.hero = 'piano';
@@ -128,6 +167,103 @@ async function exercise(browser) {
   await get('/qa/sample/', 404);
   await get('/instruments/piano/index.html');
   console.log('PASS: draft isolation, conflict, media, publication, visibility, restore and republish');
+
+  // A silent generated clip exercises real browser decoding without a binary fixture.
+  const clip = require('node:child_process').execFileSync(process.env.QA_FFMPEG || 'ffmpeg', [
+    '-loglevel', 'error', '-f', 'lavfi', '-i', 'color=c=teal:s=320x180:d=1', '-an', '-c:v', 'libx264',
+    '-movflags', 'frag_keyframe+empty_moov', '-brand', 'isom', '-f', 'mp4', 'pipe:1'
+  ]);
+  await post('lesson-video', { ...upload, approved: 'true' }, 422);
+  const file = { name: 'study.mp4', mimeType: 'video/mp4', buffer: clip };
+  await post('lesson-video', { name: 'First', file }, 422);
+  const video = await post('lesson-video', { name: 'First', file, approved: 'true' });
+  await get(`/media/${video.id}`, 404);
+  const lessonSite = restored.site;
+  const song = lessonSite.pages.find(p => p.id === 'lesson-jazireh');
+  const course = structuredClone(song);
+  Object.assign(course, { id: 'demo-video', slug: 'lessons/demo', title: 'QA', lesson: {
+    mode: 'video', instrument: 'guitar', steps: [{title:'First',video:video.id},{title:'Second',video:video.id}]
+  }});
+  lessonSite.pages.push(course);
+  song.lesson.course = course.id;
+  await post('save', { version: 6, site: lessonSite });
+  await get('/lessons/demo/', 404);
+  const source = async (path, client, steps = 2) => {
+    const response = await get(path, 200, client);
+    assert.match(response.headers()['cache-control'], /no-store/);
+    const html = await response.text();
+    assert(!html.includes(video.id));
+    assert.equal((html.match(/<video /g) || []).length, steps);
+    return html.match(/src="(\/cms\/play\/[^" ]+)"/)[1];
+  };
+  const draft = await source('/preview/lessons/demo/', admin.request);
+  await get(draft, 200, admin.request);
+  await get(draft, 404);
+  await post('publish', { version: 7 });
+  const published = await source('/lessons/demo/', guest.request);
+  await get(published, 404, editor.request);
+  assert.deepEqual(await (await get(published)).body(), clip);
+  const range = await guest.request.get(published, { headers: { Range: 'bytes=0-63' } });
+  assert.equal(range.status(), 206);
+  assert.deepEqual(await range.body(), clip.subarray(0,64));
+  const viewer = await guest.newPage();
+  await viewer.goto('/lessons/demo/');
+  await viewer.locator('video').first().evaluate(v => { v.muted = true; return v.play(); });
+  await viewer.click('.study-series button');
+  assert.equal(await viewer.locator('details[open] summary').textContent(), 'Second');
+  await post('restore', { version: 8, source: 1 });
+  await get(draft, 404, admin.request);
+  await get(published);
+  await post('publish', { version: 9 });
+  await get(published, 404);
+  console.log('PASS: isolated lesson videos, private preview, browser binding, ranges, playback, steps and unpublish');
+
+  const legacy = structuredClone(original.site);
+  legacy.pages = legacy.pages.slice(0, 14);
+  for (const p of legacy.pages) delete p.lesson;
+  for (const section of legacy.sections) {
+    delete section.lessons;
+    section.items = section.items.filter(id => id !== 'setar');
+  }
+  legacy.brand.slogan = 'Keep this value';
+  await post('save', { version: 10, site: legacy });
+  await admin.goto('/admin');
+  await nav(admin, 'pages');
+  await admin.click('[data-action=lesson-examples]');
+  await admin.waitForSelector('[data-action=page][data-index="20"]');
+  await admin.click('[data-action=lesson-examples]');
+  await admin.waitForFunction(() => !document.querySelector('[data-action=lesson-examples]').disabled);
+  assert.equal(await admin.locator('[data-action=page]').count(), 21);
+  await admin.locator('[data-action=page]').filter({hasText:'پرسش و پاسخ روی سه‌تار'}).click();
+  await admin.locator('[data-token=C5]').click();
+  await admin.fill('[data-field$=".lesson.hint"]', 'QA hint');
+  await admin.click('[data-action=step]');
+  await admin.fill('[data-field$="steps.0.title"]', 'Step 1');
+  await admin.click('[data-action=lesson-video]');
+  await admin.setInputFiles('#lesson-video-form [name=file]', file);
+  await admin.fill('#lesson-video-form [name=name]', 'Second upload');
+  await admin.check('#lesson-video-form [name=approved]');
+  await admin.click('#lesson-video-form [type=submit]');
+  await admin.waitForSelector('#lesson-video-form', { state: 'hidden' });
+  assert(await admin.inputValue('[data-field$="steps.0.video"]'));
+  for (const width of [320,390,1440]) {
+    await admin.setViewportSize({width,height:850});
+    assert(await admin.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `lesson editor overflows ${width}`);
+  }
+  assert.equal((await state(admin)).version, 11);
+  await admin.click('[data-action=save]');
+  const importing = admin.waitForResponse('**/api/save');
+  await admin.click('#yes');
+  const imported = await (await importing).json();
+  assert.equal(imported.site.brand.slogan, legacy.brand.slogan);
+  const edit = imported.site.pages.find(p => p.id === 'setar-echo').lesson;
+  assert.equal(edit.sequence.at(-1), 'C5');
+  assert.equal(edit.hint, 'QA hint');
+  assert.equal(edit.steps[0].title, 'Step 1');
+  await source('/preview/lessons/setar/echo/', admin.request, 1);
+  assert(imported.site.sections.find(s => s.kind === 'courses').items.includes('setar'));
+  await post('restore', {version:12, source:1});
+  console.log('PASS: existing site draft import, duplicate guard, edit, save and restore');
 }
 
 (async () => {

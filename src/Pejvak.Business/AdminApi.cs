@@ -21,6 +21,7 @@ public static class AdminApi
             admin.MapGet(name == "admin.html" ? "" : "/" + name, () => Results.File(path, mime + "; charset=utf-8"));
         }
         admin.MapGet("/api/state", (HttpContext ctx, Publishing pub, IAntiforgery csrf, Catalog catalog) => State(ctx, pub, csrf, catalog));
+        admin.MapGet("/api/lesson-examples", () => Results.Ok(new { pages = LessonExamples.Pages() }));
         var writes = admin.MapGroup("");
         writes.AddEndpointFilter(async (ctx, next) =>
         {
@@ -31,6 +32,7 @@ public static class AdminApi
             catch (StaleRevision) { return Results.Conflict(new { error = "نسخه تغییر کرده است؛ ویرایش شما ذخیره نشد. نسخهٔ تازه را بررسی کنید." }); }
             catch (ArgumentException e) { return Results.UnprocessableEntity(new { error = e.Message }); }
         });
+        writes.MapPost("/api/lesson-video", (HttpContext ctx, LessonVideos videos) => videos.Upload(ctx)).RequireAuthorization("Publisher");
         writes.MapPost("/logout", async (HttpContext ctx) =>
         {
             await Microsoft.AspNetCore.Authentication.AuthenticationHttpContextExtensions.SignOutAsync(ctx);
@@ -45,7 +47,7 @@ public static class AdminApi
                 // A concurrent save must not become the draft this client is about to publish.
                 return await State(ctx, pub, csrf, catalog, edit.Version + 1);
             });
-            if (action == "publish") route.RequireAuthorization("Publisher");
+            if (action == "publish") route.RequireAuthorization("PublishSite");
         }
         writes.MapPost("/api/media", async (HttpContext ctx, IMediaLibrary library, Publishing pub, IAntiforgery csrf, Catalog catalog, CancellationToken ct) =>
         {
@@ -67,8 +69,10 @@ public static class AdminApi
         return Results.Ok(new
         {
             site = current.Read(), current.Version, history,
+            lessonVideos = pub.Videos.List().Select(a => new { a.Id, a.Name }),
             publishedVersion = await pub.Published.Where(r => r.Version <= current.Version).Select(r => r.Version).FirstAsync(),
-            canPublish = ctx.User.IsInRole("admin"), token = csrf.GetAndStoreTokens(ctx).RequestToken, media = catalog.All()
+            canPublish = ctx.User.IsInRole("admin") || ctx.User.IsInRole("manager"), canUpload = ctx.User.IsInRole("admin"),
+            token = csrf.GetAndStoreTokens(ctx).RequestToken, media = catalog.All()
         });
     }
 }

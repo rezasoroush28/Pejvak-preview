@@ -51,6 +51,25 @@ public class Block
 public sealed class Section : Block
 {
     public string Id { get; set; } = "";
+    public List<string> Lessons { get; set; } = [];
+}
+
+public sealed class Lesson
+{
+    public string Instrument { get; set; } = "";
+    public string Course { get; set; } = "";
+    public string Mode { get; set; } = "solo";
+    public string Hint { get; set; } = "";
+    public int Bpm { get; set; } = 72;
+    public List<string> Sequence { get; set; } = [];
+    public List<LessonStep> Steps { get; set; } = [];
+}
+
+public sealed class LessonStep
+{
+    public string Title { get; set; } = "";
+    public string Text { get; set; } = "";
+    public string Video { get; set; } = "";
 }
 
 public sealed class Page
@@ -65,6 +84,7 @@ public sealed class Page
     public int Minutes { get; set; } = 3;
     public bool Visible { get; set; } = true;
     public List<Block> Blocks { get; set; } = [];
+    public Lesson? Lesson { get; set; }
     [System.Text.Json.Serialization.JsonIgnore]
     public string Url => "/" + Slug + "/";
 }

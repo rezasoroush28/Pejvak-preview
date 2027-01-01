@@ -69,7 +69,7 @@ public sealed partial class SiteRenderer
                 Text = node.QuerySelector("h2 + p")?.TextContent ?? "",
                 Items = kind switch
                 {
-                    "courses" => ["piano", "guitar"], "children" => ["under-seven", "seven-plus"], _ => []
+                    "courses" => ["piano", "guitar", "setar"], "children" => ["under-seven", "seven-plus"], _ => []
                 },
                 Links = Links(kind switch
                 {
@@ -112,6 +112,7 @@ public sealed partial class SiteRenderer
 
         site.Pages.Add(Children("under-seven", "زیر ۷ سال", "یک بار آرام و یک بار بلند دست بزنید و به نوبت تکرار کنید."));
         site.Pages.Add(Children("seven-plus", "۷ سال به بالا", "یک ریتم چهار ضربی بسازید و از کودکتان بخواهید پایان آن را تغییر دهد."));
+        site.Pages.AddRange(LessonExamples.Pages());
         return site;
 
         static Block Original(IDocument doc) => new()
