@@ -1,0 +1,59 @@
+name: Pejvak CI
+
+on:
+  push:
+    branches: [backend-develop]
+  pull_request:
+    branches: [backend-develop, production]
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pejvak-ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: CMS checks (${{ matrix.provider }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        provider: [SQLite, PostgreSQL]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check production promotion source
+        if: github.event_name == 'pull_request' && github.base_ref == 'production'
+        env:
+          HEAD_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name }}
+          HEAD_BRANCH: ${{ github.head_ref }}
+        run: test "$HEAD_REPOSITORY" = "$GITHUB_REPOSITORY" && test "$HEAD_BRANCH" = backend-develop
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: dotnet build Pejvak.sln -c Release -warnaserror
+      - if: matrix.provider == 'SQLite'
+        run: dotnet run --project tests/Pejvak.Storage.Tests -c Release --no-build
+      - name: Prepare browser dependencies
+        run: |
+          if ! ffmpeg -hide_banner -encoders 2>/dev/null | grep 'libx264' >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y ffmpeg
+          fi
+          npm install --prefix "$RUNNER_TEMP/pejvak-browser" --no-save --no-package-lock playwright@1.64.1
+          if ! command -v google-chrome >/dev/null && ! command -v google-chrome-stable >/dev/null; then
+            "$RUNNER_TEMP/pejvak-browser/node_modules/.bin/playwright" install --with-deps chrome
+          fi
+      - name: Test the frontend and backend together
+        env:
+          PROVIDER: ${{ matrix.provider }}
+          NODE_PATH: ${{ runner.temp }}/pejvak-browser/node_modules
+        run: bash tests/ci-cms.sh "$PROVIDER"

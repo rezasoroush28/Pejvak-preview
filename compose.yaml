@@ -1,0 +1,38 @@
+name: pejvak
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: pejvak
+      POSTGRES_USER: pejvak
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - database:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "pejvak", "-d", "pejvak"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+  web:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      ConnectionStrings__Site: Host=postgres;Database=pejvak;Username=pejvak
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      Admin__Password: ${ADMIN_PASSWORD:?Set a unique ADMIN_PASSWORD of at least 14 characters}
+      Editor__Password: ${EDITOR_PASSWORD:-}
+      ASPNETCORE_ENVIRONMENT: ${PEJVAK_ENVIRONMENT:-Production}
+      TrustedProxy: ${TRUSTED_PROXY:-}
+    ports:
+      - "127.0.0.1:${PEJVAK_PORT:-5186}:8080"
+    volumes:
+      - site-data:/data
+    security_opt:
+      - no-new-privileges:true
+volumes:
+  database:
+  site-data:

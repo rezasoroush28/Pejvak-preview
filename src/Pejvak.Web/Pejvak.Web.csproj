@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <UserSecretsId>Pejvak-Web-9b9fef47-6060-4451-83f6-fc5138470a88</UserSecretsId>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Pejvak.Business/Pejvak.Business.csproj" />
+    <ProjectReference Include="../Pejvak.Storage/Pejvak.Storage.csproj" />
+    <ProjectReference Include="../Pejvak.Crm/Pejvak.Crm.csproj" />
+    <Content Include="../Pejvak.Business/Admin/**/*" LinkBase="Editor" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="../Pejvak.Business/Public/*.css;../Pejvak.Business/Public/*.js" LinkBase="Public" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="../../*.css;../../*.js;../../index.html" LinkBase="Edition" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="../../assets/**/*" LinkBase="Edition/assets" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="../../magazine/**/*" LinkBase="Edition/magazine" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="../../instruments/**/*" LinkBase="Edition/instruments" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

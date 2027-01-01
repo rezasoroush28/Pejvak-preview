@@ -1,0 +1,539 @@
+section.pv-practice {
+  --pv-paper: #faf4e9;
+  --pv-ink: #162c2a;
+  --pv-forest: #0c1b1b;
+  --pv-accent: #17625b;
+  --pv-flash: #89efd3;
+  --pv-line: #162c2a45;
+  direction: rtl;
+  text-align: start;
+  min-width: 0;
+  max-width: 100%;
+  grid-column: 1 / -1;
+  margin-block: 2rem;
+  container: pv-practice / inline-size;
+}
+.pv-practice[data-instrument="piano"] { --pv-accent: #513963; --pv-flash: #e1c2ee; }
+.pv-practice[data-instrument="guitar"] { --pv-accent: #843b30; --pv-flash: #ffd394; }
+.pv-practice > ol[hidden] { display: none; }
+.pv-practice > ol:not([hidden]) { direction: ltr; text-align: left; columns: 7em; }
+.pv-practice .pv-panel, .pv-practice .pv-panel * { box-sizing: border-box; }
+.pv-practice .pv-panel {
+  --pv-inset: clamp(10px, 3cqi, 32px);
+  margin-block-start: 1.25rem;
+  background: var(--pv-paper);
+  color: var(--pv-ink);
+  border-radius: 20px;
+  box-shadow: inset 0 0 0 1px var(--pv-line);
+  font: 500 16px/1.65 Vazirmatn, Tahoma, sans-serif;
+  overflow-wrap: anywhere;
+  isolation: isolate;
+}
+.pv-practice .pv-panel button {
+  appearance: none;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: 1.5;
+  text-align: center;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.pv-practice .pv-panel :is(button, input):focus-visible {
+  outline: 3px solid #00877c;
+  outline-offset: 2px;
+  z-index: 3;
+}
+.pv-practice .pv-stage button:focus-visible { outline-color: var(--pv-flash); }
+/* The existing guitar page sets ID-level button padding on its studio slot. */
+.pv-practice#studio :is(.pv-trail, .pv-art, .pv-bank) button,
+.pv-practice#studio .pv-tools button:not(.pv-play) { padding-inline: 0; }
+.pv-practice .pv-tools, .pv-practice .pv-heading, .pv-practice .pv-tempo, .pv-practice .pv-now {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.pv-practice .pv-tools {
+  padding: var(--pv-inset) var(--pv-inset) 8px;
+  gap: clamp(4px, 1cqi, 12px);
+}
+.pv-practice .pv-tools button, .pv-practice .pv-heading button {
+  border: 1px solid var(--pv-line);
+  border-radius: 40px;
+  min-width: 44px;
+}
+.pv-practice .pv-tools svg { width: 21px; height: 21px; flex-shrink: 0; }
+.pv-practice .pv-tools .pv-play {
+  min-width: 108px;
+  padding-inline: 14px;
+  background: var(--pv-accent);
+  color: var(--pv-paper);
+}
+.pv-practice .pv-play svg { fill: currentColor; stroke-width: 2.6; }
+.pv-practice .pv-tools [aria-pressed="true"] { background: var(--pv-ink); color: var(--pv-paper); }
+.pv-practice .pv-tempo {
+  margin-inline-start: auto;
+  flex: 1 1 246px;
+  max-width: 360px;
+  font-size: .925em;
+  white-space: nowrap;
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+.pv-practice .pv-tempo input {
+  min-width: 0;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  cursor: pointer;
+  accent-color: var(--pv-accent);
+}
+.pv-practice .pv-tempo span { min-width: 2em; font-size: 1.1em; text-align: center; }
+
+/* The dots rise with pitch; the numbered trail reads from the right. */
+.pv-practice .pv-trail {
+  display: flex;
+  gap: 3px;
+  position: relative;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--pv-line) transparent;
+  margin: 0 var(--pv-inset) 12px;
+  padding-block: 6px;
+  background: repeating-linear-gradient(to top, var(--pv-line) 0 1px, transparent 1px 8px) center 33px / 100% 33px no-repeat;
+}
+.pv-practice .pv-trail button {
+  flex: 1 0 62px;
+  flex-direction: column;
+  height: 96px;
+  border-radius: 12px;
+  gap: 0;
+  font-size: .91em;
+}
+.pv-practice .pv-trail button:focus-visible { outline-offset: -3px; }
+.pv-practice .pv-trail button::before {
+  content: '';
+  position: absolute;
+  bottom: calc(33px + var(--pv-height));
+  width: 13px;
+  height: 10px;
+  background: currentColor;
+  transform: rotate(-25deg);
+  border-radius: 60%;
+}
+.pv-practice .pv-trail span, .pv-practice .pv-trail small { position: absolute; }
+.pv-practice .pv-trail span { top: 2px; }
+.pv-practice .pv-trail small { bottom: 2px; font-size: .92em; }
+.pv-practice .pv-trail .pv-past::before { background: var(--pv-paper); border: 2px solid; }
+.pv-practice .pv-trail [aria-current] { background: var(--pv-accent); color: var(--pv-paper); }
+.pv-practice .pv-trail [aria-current]::before { box-shadow: 0 0 0 5px #ffffff2e; }
+
+.pv-practice .pv-stage {
+  position: relative;
+  isolation: isolate;
+  border-radius: 18px;
+  background: var(--pv-forest);
+  color: var(--pv-paper);
+  padding: clamp(16px, 3cqi, 30px) var(--pv-inset);
+}
+.pv-practice .pv-heading { justify-content: space-between; }
+.pv-practice .pv-now small { color: #c5d0c9; font-size: .92em; }
+.pv-practice .pv-now strong {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  font: 900 clamp(22px, 4cqi, 34px)/1.5 'Pejvak Siah', Siah, Vazirmatn, Tahoma, sans-serif;
+  font-variation-settings: 'DOTS' 50;
+}
+.pv-practice .pv-now bdi, .pv-practice .pv-bank bdi { font: 500 16px/1.3 Georgia, serif; }
+.pv-practice .pv-heading button { padding-inline: 18px; border-color: #faf4e985; }
+.pv-practice .pv-heading [aria-pressed="true"] { background: var(--pv-paper); color: var(--pv-ink); }
+.pv-practice .pv-message { margin-top: 4px; min-height: 1.7em; font-size: .95em; }
+.pv-practice .pv-hint, .pv-practice .pv-audio {
+  text-align: center;
+  font-weight: 400;
+  font-size: .9em;
+  color: #c5d0c9;
+  margin-top: 14px;
+}
+.pv-practice .pv-audio:empty { display: none; }
+.pv-practice .pv-art { position: relative; margin: 1rem auto 1.4rem; }
+.pv-practice .pv-art::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: radial-gradient(ellipse closest-side at var(--pv-origin, 50%) 45%, var(--pv-flash), transparent);
+  pointer-events: none;
+  z-index: -1;
+}
+.pv-practice .pv-struck .pv-art::before { opacity: .28; }
+.pv-practice .pv-struck .pv-now strong { color: var(--pv-flash); }
+.pv-practice .pv-bank {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: clamp(4px, .8cqi, 10px);
+}
+.pv-practice[data-mode="chord"] .pv-bank { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.pv-practice .pv-bank button {
+  flex-direction: column;
+  border: 1px solid #faf4e966;
+  border-radius: 12px 12px 24px 24px;
+  padding: 9px 1px;
+  gap: 3px;
+  font-size: .88em;
+}
+.pv-practice .pv-bank [aria-pressed="true"] { background: var(--pv-paper); color: var(--pv-forest); }
+.pv-practice .pv-struck .pv-bank [aria-pressed="true"], .pv-practice .pv-bank .pv-picked {
+  background: var(--pv-flash);
+  color: var(--pv-forest);
+}
+
+/* White keys are playable; the black keys are orientation marks. */
+.pv-practice .pv-keys, .pv-practice .pv-strings {
+  display: flex;
+  justify-content: center;
+  margin: 0 auto;
+  max-width: 690px;
+}
+.pv-practice .pv-keys button {
+  flex: 1 1 10%;
+  flex-direction: column;
+  justify-content: end;
+  height: clamp(155px, 28cqi, 228px);
+  padding-bottom: 12px;
+  border: 1px solid var(--pv-forest);
+  border-radius: 3px 3px 7px 7px;
+  box-shadow: inset 0 -6px 0 #d5cbbd;
+  color: var(--pv-ink);
+  background: var(--pv-paper);
+}
+.pv-practice .pv-keys button:not(:nth-child(3), :nth-child(7), :last-child)::after {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: 71%;
+  width: 62%;
+  height: 52%;
+  border-radius: 0 0 4px 4px;
+  background: var(--pv-forest);
+  box-shadow: inset 0 -5px 0 #354441;
+  z-index: 1;
+  pointer-events: none;
+}
+.pv-practice .pv-keys button:not([data-finger=""])::before, .pv-practice .pv-strings i:not(:empty) {
+  content: attr(data-finger);
+  text-align: center;
+  border-radius: 50%;
+  font: 500 15px/25px Vazirmatn, Tahoma, sans-serif;
+  width: 25px;
+  background: var(--pv-accent);
+  color: var(--pv-paper);
+}
+.pv-practice .pv-keys button.pv-picked, .pv-practice .pv-struck .pv-keys button:not([data-finger=""]) {
+  background: var(--pv-flash);
+  box-shadow: inset 0 -3px 0 #9f84b1;
+}
+.pv-practice .pv-keys button:focus-visible { outline-offset: -4px; outline-color: #007574; }
+.pv-practice .pv-strings {
+  max-width: 386px;
+  background: repeating-linear-gradient(to bottom, #faf4e999 0 1px, transparent 1px 44px) center 33px / 83.333% 133px no-repeat;
+}
+.pv-practice .pv-strings button {
+  flex: 1;
+  height: 200px;
+  flex-direction: column;
+  justify-content: space-between;
+  border-radius: 8px;
+  font: 20px/30px Georgia, serif;
+}
+.pv-practice .pv-strings button::before {
+  content: '';
+  position: absolute;
+  top: 33px;
+  height: 133px;
+  width: var(--pv-weight);
+  background: currentColor;
+}
+.pv-practice .pv-strings button[aria-disabled="true"] { cursor: default; color: #b7bdb7; }
+.pv-practice .pv-strings button[aria-disabled="true"]::before { opacity: .42; }
+.pv-practice .pv-strings i:not(:empty) {
+  position: absolute;
+  top: calc(21px + (var(--pv-fret) - .5) * 44px);
+  background: var(--pv-paper);
+  color: var(--pv-ink);
+}
+.pv-practice .pv-struck .pv-strings button[aria-disabled="false"] { color: var(--pv-flash); }
+.pv-practice .pv-strings .pv-picked { background: #faf4e92e; }
+
+@media (hover: hover) {
+  .pv-practice .pv-tools button:hover { box-shadow: 0 0 0 2px var(--pv-accent); }
+  .pv-practice .pv-trail button:hover { box-shadow: inset 0 0 0 1px currentColor; }
+  .pv-practice .pv-bank button:hover, .pv-practice .pv-heading button:hover { border-color: var(--pv-paper); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pv-practice .pv-art::before { transition: opacity .45s ease-out; }
+  .pv-practice .pv-struck .pv-art::before { transition-duration: .06s; }
+  .pv-practice .pv-bank button { transition: transform .12s; }
+  .pv-practice .pv-bank button:active { transform: translateY(3px); }
+}
+@container pv-practice (max-width: 660px) {
+  .pv-practice .pv-bank { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .pv-practice[data-mode="chord"] .pv-bank { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pv-practice .pv-bank button { border-radius: 10px 10px 16px 16px; }
+}
+@container pv-practice (max-width: 580px) {
+  .pv-practice .pv-tools .pv-play { flex: 1; min-width: 84px; padding-inline: 8px; }
+  .pv-practice .pv-tempo { flex-basis: 100%; max-width: none; }
+  .pv-practice .pv-tools { padding-bottom: 0; }
+  .pv-practice .pv-now { align-items: start; flex-direction: column; gap: 0; }
+  .pv-practice .pv-heading button { padding-inline: 12px; font-size: .92em; }
+  .pv-practice .pv-bank button { font-size: .81em; }
+  .pv-practice .pv-keys button { font-size: 14px; gap: 2px; }
+  .pv-practice .pv-keys button:not([data-finger=""])::before { width: 21px; line-height: 21px; }
+  .pv-practice .pv-art { margin: 10px auto 14px; }
+  .pv-practice .pv-message { min-height: 3.3em; }
+}
+@container pv-practice (max-width: 290px) {
+  .pv-practice .pv-tempo { font-size: .82em; gap: 5px; }
+  .pv-practice .pv-heading { gap: 4px; }
+  .pv-practice .pv-now strong { font-size: 20px; gap: 5px; }
+  .pv-practice .pv-heading button { padding-inline: 9px; }
+}
+/* Setar: the strings span the neck and soundboard. Keep the touch surface
+   separate from the page scroll area, with four full-height strike zones. */
+.pv-practice .pv-lute {
+  --silk: #ffebba;
+  --mint: #9de4d1;
+  --grain: repeating-linear-gradient(1deg, #280b030d 0 1px, transparent 1px 5px, #fff1bf0d 5px 7px, transparent 7px 13px),
+    repeating-radial-gradient(ellipse 85% 9% at 6% 51%, transparent 0 9%, #2d0d0014 10%, transparent 13% 21%, #ffdc9a12 22% 24%);
+  padding-bottom: 13px;
+}
+.pv-lute .pv-stage {
+  padding-block: 18px 15px;
+  color: #fff6df;
+  background: #102b29;
+  overflow: hidden;
+}
+.pv-lute .pv-heading { gap: 14px; }
+.pv-lute .pv-now { gap: 0; flex-direction: column; align-items: start; min-width: 120px; }
+.pv-lute .pv-now small { color: var(--mint); font-size: .86em; }
+.pv-lute .pv-now strong { font-size: 29px; line-height: 1.35; }
+.pv-lute .pv-message {
+  flex: 1;
+  margin: 0;
+  padding-inline-start: 22px;
+  border-inline-start: 1px solid #ffebba52;
+}
+.pv-lute .pv-heading button { border-color: #fff4dd66; }
+.pv-lute .pv-heading .pv-mute { padding: 0; }
+.pv-lute .pv-mute svg { width: 22px; height: 22px; }
+.pv-lute .pv-heading .pv-guide { color: var(--mint); border-color: currentColor; }
+.pv-lute .pv-guide[aria-pressed="true"] { color: var(--pv-ink); background: var(--mint); }
+.pv-lute .pv-art { margin: 16px calc(-1 * var(--pv-inset)) 10px; }
+.pv-lute .pv-board {
+  position: relative;
+  isolation: isolate;
+  padding-block: clamp(40px, 5cqi, 60px);
+  background: radial-gradient(ellipse at 43% 50%, #255249, #0b1e1e 78%);
+  overflow: hidden;
+  border-block: 1px solid #e6c28b4d;
+}
+.pv-lute .pv-bowl {
+  position: absolute;
+  left: 48%;
+  top: -34%;
+  width: 62%;
+  height: 168%;
+  border-radius: 86% 42% 42% 86% / 56% 50% 50% 56%;
+  background: var(--grain), radial-gradient(ellipse at 67% 30%, #f4cb81, #ce7732 56%, #843719 87%);
+  border: 3px solid #d7a468;
+  box-shadow: inset 0 0 0 5px #692b17, inset 0 0 0 7px #efbe77, inset 0 0 55px #592413b3, 0 12px 35px #000a;
+}
+.pv-lute .pv-flower {
+  position: absolute;
+  width: clamp(60px, 9cqi, 112px);
+  top: 29%;
+  left: 48%;
+  transform: translate(-50%, -50%);
+  fill: #381a0e;
+  color: #813b1f;
+  filter: drop-shadow(0 1px 0 #ffde8b);
+}
+.pv-lute .pv-flower + .pv-flower { top: 71%; }
+.pv-lute .pv-neck {
+  position: absolute;
+  inset: 8% 40% 8% -1%;
+  background: var(--grain), linear-gradient(#4e2416, #784328 16%, #5b301e 46%, #432317 90%, #291510);
+  box-shadow: inset 0 0 0 2px #381c12, inset 0 0 0 4px #c8975e, 0 12px 15px #1e0c0480;
+  border-radius: 0 7px 7px 0;
+}
+.pv-lute .pv-neck::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 0 14%;
+  border-left: 7px ridge #f2d7a8;
+  background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 5px), #2b1917aa calc(10% - 5px) calc(10% - 4px),
+    #e7cb92a8 calc(10% - 4px) calc(10% - 3px), #926341 calc(10% - 3px) calc(10% - 2px), #fdd89abb calc(10% - 2px) calc(10% - 1px), #321b13aa calc(10% - 1px) 10%);
+}
+.pv-lute .pv-bridge {
+  position: absolute;
+  inset: 9% auto 9% 90%;
+  width: clamp(12px, 2.1cqi, 26px);
+  background: linear-gradient(to right, #3e160c, #784425 21%, #ffe1ab 24% 33%, #a46838 40%, #572007 85%);
+  border: 2px solid #52230e;
+  border-radius: 5px;
+  box-shadow: 7px 6px 9px #4e25026b;
+}
+.pv-practice .pv-lute .pv-wire {
+  display: flex;
+  justify-content: start;
+  width: 100%;
+  height: clamp(48px, 5cqi, 64px);
+  touch-action: none;
+  border-radius: 0;
+  cursor: crosshair;
+  outline-offset: -3px;
+}
+.pv-wire svg {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: #fff7e5;
+  stroke-width: 1.6;
+  filter: drop-shadow(0 2px 1px #2b1003);
+}
+.pv-wire[data-string="0"] svg { stroke: #ffcf74; stroke-width: 3.8; }
+.pv-wire[data-string="2"] svg { stroke: #ffdb8c; stroke-width: 2.6; }
+.pv-wire span {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  background: #351c14;
+  width: 7.3%;
+  min-height: 34px;
+  border: 1px solid #c99152;
+  border-left: 0;
+  border-radius: 0 20px 20px 0;
+  color: #e2b682;
+  font-size: .85em;
+}
+.pv-wire b { color: #fff6df; font-weight: 500; }
+.pv-wire.pv-ringing svg { stroke: var(--mint); stroke-width: 4; filter: drop-shadow(0 0 5px #6affe2); }
+.pv-wire.pv-ringing span, .pv-wire.pv-ringing b { background: var(--mint); color: var(--pv-ink); }
+.pv-lute .pv-frets { display: grid; grid-template-columns: repeat(10, 1fr); margin: 12px var(--pv-inset) 0; }
+.pv-practice .pv-lute .pv-frets button {
+  touch-action: pan-y;
+  min-height: 58px;
+  flex-direction: column;
+  gap: 1px;
+  border-left: 1px solid #ffebba42;
+  color: var(--silk);
+  font-size: 1.04em;
+}
+.pv-lute .pv-frets small { font: 13px/1.3 Vazirmatn, sans-serif; opacity: .74; }
+.pv-lute .pv-frets button:first-child { border-left: 0; }
+.pv-practice .pv-lute .pv-frets [aria-pressed="true"] { background: var(--silk); color: var(--pv-ink); border-radius: 9px; }
+.pv-inlays {
+  position: absolute;
+  inset: 0 40% 0 calc(7.54% + 7px);
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  align-items: center;
+  justify-items: center;
+  font-style: normal;
+}
+.pv-inlays i {
+  width: 100%;
+  font: 500 .79em/2.2 Vazirmatn, sans-serif;
+  background: radial-gradient(circle, #ffdf9a 0 3px, #351b0e 4px 5px, transparent 6px);
+  color: transparent;
+  border-radius: 18px;
+}
+.pv-inlays .pv-held, .pv-inlays .pv-target, .pv-inlays i:hover {
+  background: #351c14;
+  color: var(--silk);
+  box-shadow: inset 0 0 0 1px #e8b478;
+}
+.pv-inlays .pv-held { background: var(--silk); color: var(--pv-ink); }
+.pv-inlays .pv-target { box-shadow: inset 0 0 0 3px var(--mint); }
+.pv-lute .pv-wire.pv-ringing .pv-held { background: var(--mint); }
+.pv-lute .pv-frets .pv-target { box-shadow: inset 0 0 0 3px var(--mint); border-radius: 9px; }
+.pv-lute .pv-frets .pv-target::before {
+  content: '';
+  position: absolute;
+  top: -10px;
+  border: 6px solid transparent;
+  border-top-color: var(--mint);
+}
+.pv-lute .pv-instructions { display: flex; justify-content: space-between; font-size: .88em; color: #e3eee8; }
+.pv-lute .pv-instructions span { color: var(--mint); }
+.pv-lute .pv-instructions bdi { letter-spacing: .14em; }
+.pv-lute .pv-tools { padding-block: 16px 4px; }
+.pv-lute .pv-trail { margin-bottom: 0; background: none; gap: 5px; }
+.pv-lute .pv-trail button { height: 46px; flex-basis: 67px; background: #162c2a0a; border-radius: 8px; }
+.pv-lute .pv-trail button::before { display: none; }
+.pv-lute .pv-trail span { position: static; }
+.pv-lute .pv-trail small { display: none; }
+.pv-lute .pv-trail .pv-past { box-shadow: inset 0 -3px #17625b85; }
+.pv-lute .pv-hint { margin: 4px var(--pv-inset) 0; color: #465e58; font-size: .82em; }
+@media (hover: hover) {
+  .pv-lute .pv-wire:hover { background: #fff6df17; }
+  .pv-lute .pv-frets button:hover { box-shadow: inset 0 0 0 2px var(--mint); border-radius: 9px; }
+}
+@container pv-practice (max-width: 870px) {
+  .pv-inlays { display: none; }
+  .pv-lute .pv-wire span { width: 10%; }
+}
+@container pv-practice (max-width: 760px) {
+  .pv-lute .pv-heading { gap: 8px; }
+  .pv-lute .pv-now { min-width: 0; flex: 1; }
+  .pv-lute .pv-now strong { font-size: 23px; }
+  .pv-lute .pv-message { order: 4; flex: 0 0 100%; border: 0; padding: 0; min-height: 1.7em; font-size: .88em; }
+  .pv-lute .pv-instructions span { display: none; }
+  .pv-lute .pv-art { margin-top: 9px; }
+  .pv-lute .pv-wire span { width: 21%; min-height: 30px; font-size: .79em; }
+  .pv-lute .pv-neck { right: 53%; }
+  .pv-lute .pv-neck::before {
+    left: 48%;
+    background: repeating-linear-gradient(90deg, transparent 0 calc(25% - 3px), #dfc69a9c calc(25% - 3px) calc(25% - 1px), #2b1917aa calc(25% - 1px) 25%);
+  }
+  .pv-lute .pv-bowl { left: 35%; width: 85%; }
+  .pv-lute .pv-frets { grid-template-columns: repeat(5, 1fr); row-gap: 8px; }
+  .pv-practice .pv-lute .pv-frets button { min-height: 45px; font-size: .9em; }
+  .pv-lute .pv-frets button:nth-child(6) { border-left: 0; }
+  .pv-lute .pv-frets small { display: none; }
+  .pv-lute .pv-tools { padding-top: 10px; }
+  .pv-lute .pv-trail { padding-top: 0; }
+  .pv-lute .pv-stage { padding-block: 10px; }
+}
+@container pv-practice (max-width: 330px) {
+  .pv-lute .pv-heading .pv-guide { padding-inline: 8px; font-size: .83em; }
+  .pv-lute .pv-message { min-height: 3.4em; }
+  .pv-lute .pv-now small { font-size: .76em; }
+  .pv-lute .pv-wire span { font-size: .73em; }
+}
+@media print {
+  .pv-practice > ol[hidden] { display: block; direction: ltr; columns: 7em; }
+  .pv-practice .pv-panel { display: none; }
+}
