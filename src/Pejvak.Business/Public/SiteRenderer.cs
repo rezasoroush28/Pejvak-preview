@@ -55,7 +55,7 @@ public sealed partial class SiteRenderer(string editionRoot)
         }
 
         private static bool Media(string src) =>
-            Regex.IsMatch(src, @"\A/assets/[A-Za-z0-9_-]+\.(jpg|jpeg|svg|png|webp)\z") ||
+            Regex.IsMatch(src, @"\A/assets/(?:mini/)?[A-Za-z0-9_-]+\.(jpg|jpeg|svg|png|webp)\z") ||
             (src.StartsWith("/media/", StringComparison.Ordinal) && src.Length == 43 && Guid.TryParseExact(src[7..], "D", out _));
 
         private static void Image(IElement image, string src, string alt)
@@ -98,7 +98,7 @@ public sealed partial class SiteRenderer(string editionRoot)
         private static string Anchor(string id) => id switch
         {
             "home" or "title" or "open-menu" or "motion" or "sound" or "surface" or "keys" or
-            "learn" or "discover" or "kids" or "featured" or "course-list" or "free-lessons" or "class-list" or "catalog" or "ages" or "age-tip" or
+            "learn" or "discover" or "kids" or "featured" or "course-list" or "free-lessons" or "class-list" or "catalog" or "all-families" or "ages" or "age-tip" or
             "latest" or "previous-story" or "next-story" or "story-range" or "guide" or "adults" or "orff" or
             "contact" or "links" or "navigation" or "lookup" or "query" or "matches" or "arrow" or "menu" or
             "search" or "close" or "silent" or "pause" or "play" or "touch" => "section_" + id,

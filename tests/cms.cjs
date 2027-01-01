@@ -28,7 +28,8 @@ async function exercise(browser) {
   };
   await get('/admin/api/state', 401);
   await get('/preview/', 302);
-  for (const path of ['/health/live', '/health/ready', '/assets/03-violet.svg', '/assets/Vazirmatn-Regular.woff2', '/assets/piano.jpg']) await get(path);
+  for (const path of ['/health/live', '/health/ready', '/assets/03-violet.svg', '/assets/Vazirmatn-Regular.woff2', '/assets/piano.jpg',
+    '/families.css', '/assets/families/pluck-art.svg', '/assets/mini/6.svg']) await get(path);
   const admin = await login('admin', ADMIN_PASSWORD);
   const editor = await login('editor', EDITOR_PASSWORD);
   const state = async tab => (await get('/admin/api/state', 200, tab.request)).json();
@@ -38,6 +39,12 @@ async function exercise(browser) {
   assert.equal(original.site.pages.filter(p => p.kind === 'lesson').length, 4);
   assert.equal(original.site.brand.height, 78);
   assert.equal(original.site.brand.hero, 'musical');
+  const courseIndex = original.site.sections.findIndex(s => s.kind === 'courses');
+  const coursesPath = `sections.${courseIndex}`;
+  const families = original.site.sections[courseIndex].families;
+  assert.deepEqual(families, original.templateDefaults.families);
+  assert.deepEqual(families.map(family => family.courses.length), [8, 1, 4, 5, 2]);
+  assert.equal(original.site.brand.footerPhone, original.templateDefaults.brand.footerPhone);
   assert(original.site.sections.length >= 7 && original.site.buttons.length && original.site.menu.length);
   assert.equal(await editor.locator('[data-action=publish]').count(), 0);
   const post = async (action, data, status = 200, tab = admin, csrf = true) => {
@@ -55,6 +62,9 @@ async function exercise(browser) {
   const invalid = structuredClone(original.site);
   invalid.pages.find(p => p.id === 'setar-echo').lesson.mode = 'chord';
   await post('save', { version: 1, site: invalid }, 422);
+  const badPhone = structuredClone(original.site);
+  badPhone.brand.footerPhone = '021abc';
+  await post('save', { version: 1, site: badPhone }, 422);
   await post('save', { version: 1, site: { pages: [null] } }, 422);
   for (const path of ['/', '/magazine/', ...original.site.pages.map(p => `/${p.slug}/`)]) {
     await get(path);
@@ -84,7 +94,15 @@ async function exercise(browser) {
         assert.equal(await admin.locator('#free-lessons a:visible').count(), 3);
         assert.equal(await admin.locator('#class-list:visible').count(), 0);
         await admin.click('.modes a:first-child');
-        assert.equal(await admin.locator('.worlds a:visible').count(), 3);
+        assert.equal(await admin.locator('#class-list details.family').count(), 5);
+        await admin.locator('#class-list details summary').first().press('Enter');
+        assert.equal(await admin.locator('#class-list .family[open] li').count(), 8);
+        await admin.click('#all-families');
+        assert.equal(await admin.locator('#class-list .family[open] li').count(), 20);
+        assert.equal(await admin.locator('#class-list .play-link:visible').count(), 3);
+        assert(await admin.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `open families overflow at ${width}`);
+        await admin.click('#all-families');
+        assert.equal(await admin.locator('#class-list .family[open]').count(), 0);
       } else if (path === '/magazine/') assert.equal(await admin.locator('.story-grid li').count(), 12);
       else if (path.startsWith('/instruments/')) {
         const keys = admin.frameLocator('iframe.cms-studio').locator('button[data-note]');
@@ -125,12 +143,30 @@ async function exercise(browser) {
 
   await nav(editor, 'brand');
   await editor.fill('[data-field="brand.slogan"]', 'Draft only');
+  await editor.fill('[data-field="brand.footerPhone"]', '+۹۸ ۲۱ ۲۲۰۱ ۱۱۱۱');
+  await nav(editor, 'home');
+  await editor.click(`[data-action="expand"][data-path="${coursesPath}"]`);
+  await editor.locator('.family-editor summary').first().click();
+  await editor.fill(`[data-field="${coursesPath}.families.0.title"]`, 'Draft family title');
+  await editor.click(`[data-action="visibility"][data-path="${coursesPath}.families.0.courses"][data-index="7"]`);
+  await editor.click(`[data-action="move"][data-path="${coursesPath}.families"][data-index="0"][data-to="1"]`);
   await editor.click('[data-action=save]');
   const saved = editor.waitForResponse('**/api/save');
   await editor.click('#yes');
   assert.equal((await saved).status(), 200);
-  assert.doesNotMatch(await (await get('/')).text(), /Draft only/);
-  assert.match(await (await get('/preview/', 200, admin.request)).text(), /Draft only/);
+  const currentHome = await (await get('/')).text();
+  assert.doesNotMatch(currentHome, /Draft only|Draft family title|tel:\+982122011111/);
+  assert.equal((currentHome.match(/href="https:\/\/www\.pezhvakacademy\.com\/Fa\/ClassDetails\//g) || []).length, 20);
+  const draftHome = await (await get('/preview/', 200, admin.request)).text();
+  assert.match(draftHome, /Draft only/);
+  assert.match(draftHome, /Draft family title/);
+  assert.equal((draftHome.match(/href="https:\/\/www\.pezhvakacademy\.com\/Fa\/ClassDetails\//g) || []).length, 19);
+  const editedFamilies = (await state(editor)).site.sections[courseIndex].families;
+  assert.equal(editedFamilies[1].title, 'Draft family title');
+  assert.equal(editedFamilies[1].courses[7].visible, false);
+  assert.match(draftHome, /tel:\+982122011111/);
+  assert.match(draftHome, /tel:\+982122015579/);
+  assert.match(draftHome, /href="\/preview\/instruments\/setar\/"/);
   await post('save', { version: 1, site: original.site }, 409);
   const image = await (await get('/assets/piano.jpg')).body();
   const upload = { name: 'Test image', alt: 'Piano', tags: 'qa', file: { name: 'piano.jpg', mimeType: 'image/jpeg', buffer: image } };
@@ -157,6 +193,9 @@ async function exercise(browser) {
   await get('/instruments/piano/index.html', 404);
   const home = await (await get('/index.html')).text();
   assert(home.includes('/qa/sample/') && home.includes('/tools/piano'));
+  assert.match(home, /Draft family title/);
+  assert.match(home, /tel:\+982122011111/);
+  assert.doesNotMatch(home, /href="\/instruments\/piano\/"/);
   const detail = await (await get('/qa/sample/')).text();
   assert(detail.includes('/tools/guitar') && detail.includes(url));
   await post('restore', { version: 4, source: 1 });
@@ -220,13 +259,19 @@ async function exercise(browser) {
 
   const legacy = structuredClone(original.site);
   legacy.pages = legacy.pages.slice(0, 14);
+  delete legacy.brand.footerPhone;
   for (const p of legacy.pages) delete p.lesson;
   for (const section of legacy.sections) {
     delete section.lessons;
+    delete section.families;
     section.items = section.items.filter(id => id !== 'setar');
   }
   legacy.brand.slogan = 'Keep this value';
   await post('save', { version: 10, site: legacy });
+  const legacyPreview = await (await get('/preview/', 200, admin.request)).text();
+  assert.match(legacyPreview, /class="worlds instruments"/);
+  assert.match(legacyPreview, /tel:\+982122019354/);
+  assert.doesNotMatch(legacyPreview, /id="all-families"/);
   await admin.goto('/admin');
   await nav(admin, 'pages');
   await admin.click('[data-action=lesson-examples]');
@@ -251,11 +296,25 @@ async function exercise(browser) {
     assert(await admin.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `lesson editor overflows ${width}`);
   }
   assert.equal((await state(admin)).version, 11);
+  await nav(admin, 'home');
+  await admin.click(`[data-action="expand"][data-path="${coursesPath}"]`);
+  await admin.click('[data-action="family-defaults"]');
+  await admin.click('#yes');
+  assert.equal(await admin.locator('.family-editor').count(), 5);
+  await admin.locator('.family-editor summary').first().click();
+  for (const width of [320, 390]) {
+    await admin.setViewportSize({ width, height: 850 });
+    assert(await admin.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `family editor overflows ${width}`);
+  }
+  assert.equal((await state(admin)).version, 11);
   await admin.click('[data-action=save]');
   const importing = admin.waitForResponse('**/api/save');
   await admin.click('#yes');
   const imported = await (await importing).json();
   assert.equal(imported.site.brand.slogan, legacy.brand.slogan);
+  assert.deepEqual(imported.site.sections[courseIndex].families, families);
+  assert.equal(imported.publishedVersion, 10);
+  assert.match(await (await get('/preview/', 200, admin.request)).text(), /id="all-families"/);
   const edit = imported.site.pages.find(p => p.id === 'setar-echo').lesson;
   assert.equal(edit.sequence.at(-1), 'C5');
   assert.equal(edit.hint, 'QA hint');

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fa" dir="rtl">
+<html lang="fa" dir="rtl" style="--cms-font:'Pejvak Siah';--forest:#0C1B1B;--ivory:#FAF1DB;--mint:#9DE4D1;">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -11,6 +11,7 @@
 <script>if(typeof window.IntersectionObserver==='function')document.documentElement.classList.add('defer-art')</script>
 <link rel="stylesheet" href="home.css">
 <link rel="stylesheet" href="hero.css">
+<link rel="stylesheet" href="families.css">
 <link rel="stylesheet" href="magazine/stories.css">
 <script defer src="config.js"></script>
 <script defer src="audio.js"></script>
@@ -47,7 +48,7 @@
  <symbol id="touch" viewBox="0 0 28 28"><path d="M6 14a8 8 0 1 1 14 0M9 12a5 5 0 1 1 8 0"/><path d="M11 18v-8a1.8 1.8 0 0 1 3.6 0v5l6.5 1.7q2 .5 1.6 3.2l-1 5.1h-10L6 19a1.9 1.9 0 0 1 2.5-2.8Z"/></symbol>
 </svg>
 <main>
-<section class="instrument" id="home" aria-labelledby="title">
+<section class="instrument" id="home" aria-labelledby="title" data-cms-hero-height="78">
  <div class="playfield">
  <div class="topline">
   <a class="identity" href="#home" aria-label="آموزشگاه موسیقی پژواک"><img src="assets/03-violet.svg" alt="" width="38" height="48"><span>پژواک</span><small>آموزشگاه موسیقی</small></a>
@@ -87,6 +88,37 @@
    <a href="https://www.pezhvakacademy.com/Fa/ClassDetails/9/ویولن/">ویولن <svg><use href="#arrow"/></svg></a>
    <a href="https://www.pezhvakacademy.com/Fa/ClassDetails/7/سه-تار/">سه‌تار <svg><use href="#arrow"/></svg></a>
   </div>
+<div class="family-tools">۲۰ ساز در ۵ خانواده<button type="button" hidden id="all-families">نمایش همهٔ سازها</button></div>
+<details class="family pluck" data-family="pluck" style="--ink:#853d2b;--wash:#f6e5d5">
+ <summary><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#853d2b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="emblem"><path fill="#fffbef" d="M27 22C18 22 15 27 16 33S5 36 5 47C5 59 23 63 30 54S31 46 38 43Q46 38 40 30L57 12L51 6L33 24Z"/><circle cx="28" cy="37" r="6" fill="#853d2b"/><path d="M14 44L22 52M48 7L55 15M44 10L47 13M50 16L53 19"/><path class="gesture" d="M18 48Q35 30 54 9" fill="none"/></svg><span><strong>زهی مضرابی</strong><small>گیتار، سه‌تار، تار، سنتور، عود، تنبور، رباب، گیتار الکتریک</small></span><img class="panorama" alt="" src="/assets/families/pluck-art.svg" width="720" height="140"><i aria-hidden="true"></i></summary>
+ <ul><li><a href="https://www.pezhvakacademy.com/Fa/ClassDetails/1/گیتار/"><img src="/assets/guitar.jpg" alt="" width="140" height="70" loading="lazy"><strong>گیتار</strong> <span class="course-action">مشاهدهٔ دوره</span><svg aria-hidden="true"><use href="#i-arrow-left"/></svg></a><a class="play-link" href="/instruments/guitar/">بشنو و بنواز<span> گیتار</span></a></li>
+<li><a href="https://www.pezhvakacademy.com/Fa/ClassDetails/7/سه-تار/"><img src="/assets/setar.svg" alt="" width="140" height="70" loading="lazy"><strong>سه‌تار</strong> <span class="course-action">مشاهدهٔ دوره</span><svg aria-hidden="true"><use href="#i-arrow-left"/></svg></a><a class="play-link" href="/instruments/setar/">بشنو و بنواز<span> سه‌تار</span></a></li>
+<li><a href="https://www.pezhvakacademy.com/Fa/ClassDetails/6/تار/"><img src="/assets/mini/6.svg" alt="" width="140" height="70" loading="lazy"><strong>تار</strong> <span class="course-action">مشاهدهٔ دوره</span><svg aria-hidden="true"><use href="#i-arrow-left"/></svg></a></li>
+<li><a href="https://www.pezhvakacademy.com/Fa/ClassDetails/17/سنتور/"><img src="/assets/mini/17.svg" alt="" width="140" height="70" loading="lazy"><strong>سنتور</strong> <span class="course-action">مشاهدهٔ دوره</span><svg aria-hidden="true"><use href="#i-arrow-left"/></svg></a></li>
+<li><a href="https://www.pezhvakacademy.com/Fa/ClassDetails/75/عود/"><img src="/assets/mini/75.svg" alt="" width="140" height="70" loading="lazy"><strong>عود</strong> <span class="course-action">مشاهدهٔ دوره</span><svg aria-hidden="true"><use href="#i-arrow-left"/></svg></a></li>
+<li><a href="https://www.pezhvakacademy.com/Fa/ClassDetails/24/تنبور/"><img src="/assets/mini/24.svg" alt="" width="140" height="70" loading="lazy"><strong>تنبور</strong> <span class="course-action">مشاهدهٔ دوره</span><svg aria-hidden="true"><use href="#i-arrow-left"/></svg></a></li>
+<li><a href="https://www.pezhvakacademy.com/Fa/ClassDetails/48/رباب/"><img src="/assets/mini/48.svg" alt="" width="140" height="70" loading="lazy"><strong>رباب</strong> <span class="course-action">مشاهدهٔ دوره</span><svg aria-hidden="true"><use href="#i-arrow-left"/></svg></a></li>
+<li><a href="https://www.pezhvakacademy.com/Fa/ClassDetails/27/گیتار-الکتریک/"><img src="/assets/mini/27.svg" alt="" width="140" height="70" loading="lazy"><strong>گیتار الکتریک</strong> <span class="course-action">مشاهدهٔ دوره</span><svg aria-hidden="true"><use href="#i-arrow-left"/></svg></a></li></ul></details>
+<details class="family keys" data-family="keys" style="--ink:#584176;--wash:#ece5f2">
+ <summary><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#584176" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="emblem"><rect x="5" y="13" width="54" height="39" rx="4" fill="#fffbef"/><path d="M16 14V51M48 14V51"/><path class="gesture" d="M27 14V51H37V14" fill="#ece5f2"/><path fill="#584176" d="M13 14h6v21h-6zM24 14h6v21h-6zM45 14h6v21h-6z"/></svg><span><strong>کلاویه‌ای</strong><small>پیانو</small></span><img class="panorama" alt="" src="/assets/families/keys-art.svg" width="720" height="140"><i aria-hidden="true"></i></summary>
+ <ul><li><a href="https://www.pezhvakacademy.com/Fa/ClassDetails/8/پیانو/"><img src="/assets/piano.jpg" alt="" width="140" height="70" loading="lazy"><strong>پیانو</strong> <span class="course-action">مشاهدهٔ دوره</span><svg aria-hidden="true"><use href="#i-arrow-left"/></svg></a><a class="play-link" href="/instruments/piano/">بشنو و بنواز<span> پیانو</span></a></li></ul></details>
+<details class="family bow" data-family="bow" style="--ink:#734052;--wash:#f2e0df">
+ <summary><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#734052" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="emblem"><path fill="#fffbef" d="M28 21Q19 19 19 29Q25 33 17 37C4 43 20 62 29 57Q37 56 37 47Q33 38 42 39Q49 31 40 27L51 9L46 6L34 23Z"/><path d="M23 51L49 7M20 49L27 53M41 10L50 16"/><path class="gesture" d="M6 16L54 47L58 45L10 13Z" fill="#f2e0df"/></svg><span><strong>زهی آرشه‌ای</strong><small>ویولن، کمانچه، ویولنسل، قیچک</small></span><img class="panorama" alt="" src="/assets/families/bow-art.svg" width="720" height="140"><i aria-hidden="true"></i></summary>
+ <ul><li><a href="https://www.pezhvakacademy.com/Fa/ClassDetails/9/ویولن/"><img src="/assets/mini/9.svg" alt="" width="140" height="70" loading="lazy"><strong>ویولن</strong> <span class="course-action">مشاهدهٔ دوره</span><svg aria-hidden="true"><use href="#i-arrow-left"/></svg></a></li>
+<li><a href="https://www.pezhvakacademy.com/Fa/ClassDetails/5/کمانچه/"><img src="/assets/mini/5.svg" alt="" width="140" height="70" loading="lazy"><strong>کمانچه</strong> <span class="course-action">مشاهدهٔ دوره</span><svg aria-hidden="true"><use href="#i-arrow-left"/></svg></a></li>
+<li><a href="https://www.pezhvakacademy.com/Fa/ClassDetails/77/ویلنسل/"><img src="/assets/mini/77.svg" alt="" width="140" height="70" loading="lazy"><strong>ویولنسل</strong> <span class="course-action">مشاهدهٔ دوره</span><svg aria-hidden="true"><use href="#i-arrow-left"/></svg></a></li>
+<li><a href="https://www.pezhvakacademy.com/Fa/ClassDetails/72/قیچک/"><img src="/assets/mini/72.svg" alt="" width="140" height="70" loading="lazy"><strong>قیچک</strong> <span class="course-action">مشاهدهٔ دوره</span><svg aria-hidden="true"><use href="#i-arrow-left"/></svg></a></li></ul></details>
+<details class="family beat" data-family="beat" style="--ink:#86501c;--wash:#f6ead0">
+ <summary><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#86501c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="emblem"><path fill="#fffbef" d="M9 29V48C9 60 55 60 55 48V29Z"/><path d="M10 32L19 54L30 36L42 55L54 32M14 7L27 22M51 6L39 21"/><circle cx="27" cy="22" r="3" fill="#86501c"/><circle cx="39" cy="21" r="3" fill="#86501c"/><path class="gesture" d="M9 29C9 19 55 19 55 29C55 39 9 39 9 29Z" fill="#f6ead0"/></svg><span><strong>کوبه‌ای</strong><small>دف، تمبک، هنگ‌درام، کاخن، تمپو</small></span><img class="panorama" alt="" src="/assets/families/beat-art.svg" width="720" height="140"><i aria-hidden="true"></i></summary>
+ <ul><li><a href="https://www.pezhvakacademy.com/Fa/ClassDetails/3/دف/"><img src="/assets/mini/3.svg" alt="" width="140" height="70" loading="lazy"><strong>دف</strong> <span class="course-action">مشاهدهٔ دوره</span><svg aria-hidden="true"><use href="#i-arrow-left"/></svg></a></li>
+<li><a href="https://www.pezhvakacademy.com/Fa/ClassDetails/4/تمبک/"><img src="/assets/mini/4.svg" alt="" width="140" height="70" loading="lazy"><strong>تمبک</strong> <span class="course-action">مشاهدهٔ دوره</span><svg aria-hidden="true"><use href="#i-arrow-left"/></svg></a></li>
+<li><a href="https://www.pezhvakacademy.com/Fa/ClassDetails/20/هنگ-درام/"><img src="/assets/mini/20.svg" alt="" width="140" height="70" loading="lazy"><strong>هنگ‌درام</strong> <span class="course-action">مشاهدهٔ دوره</span><svg aria-hidden="true"><use href="#i-arrow-left"/></svg></a></li>
+<li><a href="https://www.pezhvakacademy.com/Fa/ClassDetails/23/کاخن/"><img src="/assets/mini/23.svg" alt="" width="140" height="70" loading="lazy"><strong>کاخن</strong> <span class="course-action">مشاهدهٔ دوره</span><svg aria-hidden="true"><use href="#i-arrow-left"/></svg></a></li>
+<li><a href="https://www.pezhvakacademy.com/Fa/ClassDetails/25/تمپو/"><img src="/assets/mini/25.svg" alt="" width="140" height="70" loading="lazy"><strong>تمپو</strong> <span class="course-action">مشاهدهٔ دوره</span><svg aria-hidden="true"><use href="#i-arrow-left"/></svg></a></li></ul></details>
+<details class="family air" data-family="air" style="--ink:#205e59;--wash:#deeee5">
+ <summary><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#205e59" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="emblem"><path fill="#fffbef" d="M5 48L43 10L53 20L15 58Z"/><path d="M10 43L20 53M37 16L47 26M42 11L49 4L59 14L52 21"/><path stroke-width="4" d="M21 42l.2-.2M27 36l.2-.2M33 30l.2-.2"/><path class="gesture" d="M35 49C45 49 52 49 52 43C52 39 47 39 47 43" fill="none"/></svg><span><strong>بادی</strong><small>فلوت، فلوت ریکوردر</small></span><img class="panorama" alt="" src="/assets/families/air-art.svg" width="720" height="140"><i aria-hidden="true"></i></summary>
+ <ul><li><a href="https://www.pezhvakacademy.com/Fa/ClassDetails/10/فلوت/"><img src="/assets/mini/10.svg" alt="" width="140" height="70" loading="lazy"><strong>فلوت</strong> <span class="course-action">مشاهدهٔ دوره</span><svg aria-hidden="true"><use href="#i-arrow-left"/></svg></a></li>
+<li><a href="https://www.pezhvakacademy.com/Fa/ClassDetails/74/فلوت-ریکوردر/"><img src="/assets/mini/74.svg" alt="" width="140" height="70" loading="lazy"><strong>فلوت ریکوردر</strong> <span class="course-action">مشاهدهٔ دوره</span><svg aria-hidden="true"><use href="#i-arrow-left"/></svg></a></li></ul></details>
   <a id="catalog" class="textlink" href="https://www.pezhvakacademy.com/Fa/Edu/7/آموزش-حضوری-ساز/">همهٔ سازها و دوره‌ها <svg><use href="#arrow"/></svg></a>
  </div>
 </section>

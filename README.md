@@ -1,6 +1,6 @@
 # Pejvak CMS
 
-`backend-develop` runs the Persian website and RTL editor in one ASP.NET Core 10 application. The existing HTML, styles, fonts, images and scripts are the Pejvak 06 template set. Opening `index.html` directly or visiting GitHub Pages shows the static edition, **not** CMS publications.
+`backend-develop` runs the Persian website and RTL editor in one ASP.NET Core 10 application. The homepage template includes the Hero 07 instrument families and defaults. Use the running CMS to view an editorial draft or publication. GitHub Pages serves its own static edition.
 
 ## Visual Studio and SQLite
 
@@ -53,10 +53,16 @@ Visit `/health/live` and `/health/ready` on `http://127.0.0.1:5186` (or the chos
 
 - `editor` can manage content, save the shared draft, preview and restore revisions. `admin` can also publish, upload and edit media metadata. `/preview/` is private; the public site reads the last publication. Hidden pages return 404 even at their `index.html` aliases.
 - Configure the identity, logo, fonts, colors, opening style and height. Edit the menu and buttons separately. Targets include home sections, internal pages, HTTPS and telephone links.
-- Create and reorder pages and homepage sections. Use ordered page references for courses, children, events and other collections. An empty magazine selection shows the first five visible articles in page order. New articles need a summary, cover and alternative text to publish.
-- Add text, media, collections and built-in piano, guitar or setar blocks. No script uploads. Editing the number of lines in an original body switches its text to a simpler layout. Some structural content, including footer contacts, guide and Orff details, is still part of the trusted templates.
+- Create and reorder pages and homepage sections. Use ordered page references for children, events and other collections. An empty magazine selection shows the first five visible articles in page order. New articles need a summary, cover and alternative text to publish.
+- Add text, media, collections and built-in piano, guitar or setar blocks. Editing the number of lines in an original body switches its text to a simpler layout. The guide, Orff details, secondary phone and address come from the trusted templates.
 - Saving creates a whole-site revision. Review **all** pending changes before publishing. A conflict (409) means another version won; retain local edits before reloading. The history view lists the latest 60 revisions. Restore creates a new draft; publish it separately. Renaming a slug does not create a redirect.
 - Upload only cleared public material. Approved files are reachable by URL immediately, even before draft publication. Metadata edits are not versioned. Files are immutable and limited to 32 MiB: JPEG, PNG, static WebP, MP3, WAV, M4A and MP4. Format checks are not full decoding, malware scanning or rights review.
+
+## Hero 07 homepage defaults
+
+Fresh databases start with the packaged homepage values and the five instrument families. For an existing database, open **صفحهٔ اصلی → سازها و دوره‌ها → بارگذاری خانواده‌های طرح ۰۷**. This loads the family layout into the draft editor. Staff can add, reorder and hide families or instruments, edit family colors, select course images and choose separate practice links. Use **هویت و نمای آغازین → تماس در پایین صفحه** for the primary phone. A blank number uses the template number.
+
+**بارگذاری پیش‌فرض طرح ۰۷** in the identity view resets the brand, hero and primary phone in the draft editor. Review the draft in **پیش‌نمایش**. Changes appear on the public site after an authorized publisher chooses **انتشار**. Existing snapshots remain readable and there is no database schema migration.
 
 ## Free lessons
 

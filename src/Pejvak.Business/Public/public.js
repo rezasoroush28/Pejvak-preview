@@ -95,6 +95,22 @@
       : 'یک ریتم چهار ضربی بسازید و از کودکتان بخواهید پایان آن را تغییر دهد.');
   };
   const catalog = $('#catalog');
+  const toggleFamilies = $('#all-families');
+  if (toggleFamilies) {
+    const families = all('#class-list .family');
+    const expanded = () => families.every(item => item.open);
+    const update = () => {
+      toggleFamilies.textContent = expanded() ? 'بستن همهٔ خانواده‌ها' : 'نمایش همهٔ سازها';
+    };
+    toggleFamilies.hidden = false;
+    toggleFamilies.onclick = () => {
+      const open = !expanded();
+      for (const item of families) item.open = open;
+      update();
+    };
+    for (const item of families) item.addEventListener('toggle', update);
+    update();
+  }
   const modes = all('.modes a');
   const free = $('#free-lessons');
   if (modes.length && (catalog || free)) {

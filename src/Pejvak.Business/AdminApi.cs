@@ -69,6 +69,7 @@ public static class AdminApi
         return Results.Ok(new
         {
             site = current.Read(), current.Version, history,
+            templateDefaults = pub.TemplateDefaults(),
             lessonVideos = pub.Videos.List().Select(a => new { a.Id, a.Name }),
             publishedVersion = await pub.Published.Where(r => r.Version <= current.Version).Select(r => r.Version).FirstAsync(),
             canPublish = ctx.User.IsInRole("admin") || ctx.User.IsInRole("manager"), canUpload = ctx.User.IsInRole("admin"),
