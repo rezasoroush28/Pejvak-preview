@@ -84,6 +84,9 @@ main{max-width:1180px;margin:auto;padding:34px var(--edge) 100px}
 .card,.empty{background:white;border:1px solid var(--line);border-radius:18px;box-shadow:0 3px 8px #10372f04}
 .pad,.fields{padding:var(--pad)}
 .subcard,.asset,.hint,.approval{background:var(--soft);border-radius:13px;padding:14px}
+.family-editor summary{padding-block:6px;font-weight:700;cursor:pointer;overflow-wrap:anywhere}
+.family-editor[open] summary{margin-bottom:12px}
+.family-editor .subcard{background:white}
 .hint,.approval{background:#f5f0f9;color:#5a3d66}
 .hint .pill{margin:6px 2px 0;background:white}
 .empty{padding:45px 16px;text-align:center;color:var(--muted);border-style:dashed;grid-column:1/-1}

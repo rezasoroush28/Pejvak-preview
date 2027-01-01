@@ -6,10 +6,12 @@ public record MediaChoice(string Url, string Name, string Alt, string Tags, stri
 
 public sealed class Catalog(IMediaLibrary library, string edition)
 {
-    private readonly MediaChoice[] originals = Directory.EnumerateFiles(Path.Combine(edition, "assets"))
+    private readonly MediaChoice[] originals = Directory.EnumerateFiles(Path.Combine(edition, "assets"), "*", SearchOption.AllDirectories)
+        .Where(path => Path.GetDirectoryName(path) == Path.Combine(edition, "assets") ||
+                       Path.GetDirectoryName(path) == Path.Combine(edition, "assets", "mini"))
         .Where(path => Path.GetExtension(path) is ".jpg" or ".svg")
         .OrderBy(Path.GetFileName)
-        .Select(path => new MediaChoice("/assets/" + Path.GetFileName(path), Path.GetFileNameWithoutExtension(path), "",
+        .Select(path => new MediaChoice("/" + Path.GetRelativePath(edition, path).Replace('\\', '/'), Path.GetFileNameWithoutExtension(path), "",
             Path.GetFileName(path).Split('-')[0] switch { "piano" => "پیانو، مجله", "guitar" => "گیتار، مجله", _ => "پژواک" },
             path.EndsWith(".svg") ? "image/svg+xml" : "image/jpeg")).ToArray();
 

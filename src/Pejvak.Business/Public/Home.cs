@@ -17,6 +17,13 @@ public sealed partial class SiteRenderer
                 Actions(menu, site.Menu);
             }
             Hero();
+            var phone = Get(PrimaryPhone);
+            if (SiteRules.DialNumber(Brand.FooterPhone) is { } dial)
+            {
+                if (dial != SiteRules.DialNumber(phone.TextContent))
+                    phone.SetAttribute("href", "tel:" + dial);
+                phone.TextContent = PersianDigits(SiteRules.AsciiPhone(Brand.FooterPhone).Trim());
+            }
             var main = Get("main");
             var skip = Get(".skip");
             if (sections.FirstOrDefault() is { } first)
@@ -30,6 +37,8 @@ public sealed partial class SiteRenderer
             var eventInfo = Get("#orff");
             var controls = Get(".story-controls");
             var ages = Get(".children fieldset");
+            var familyDesigns = doc.QuerySelectorAll(".courses details[data-family]")
+                .ToDictionary(node => node.GetAttribute("data-family")!, node => node);
             foreach (var node in doc.QuerySelectorAll("main > section.pad")) node.Remove();
             var kinds = new HashSet<string>();
             foreach (var section in sections)
@@ -51,7 +60,7 @@ public sealed partial class SiteRenderer
                 switch (kind)
                 {
                     case "courses":
-                        Courses(intro, section);
+                        Courses(intro, section, familyDesigns);
                         break;
                     case "journal":
                         intro.ClassName = "journal-head";
@@ -109,7 +118,7 @@ public sealed partial class SiteRenderer
             Get("#title span").TextContent = Brand.Title;
             Get("#title span + span").TextContent = Brand.Slogan;
             var field = Get(".playfield");
-            if (Brand.Height != 78)
+            if (Brand.Height != HeroHeight(doc))
                 field.SetAttribute("style", $"height:{Math.Clamp(Brand.Height, 30, 100)}svh;min-height:0");
             if (Brand.Hero == "musical")
             {
@@ -154,7 +163,7 @@ public sealed partial class SiteRenderer
             }
         }
 
-        private void Courses(IElement intro, Section section)
+        private void Courses(IElement intro, Section section, IReadOnlyDictionary<string, IElement> designs)
         {
             intro.Id = "course-list";
             var modes = section.Links.Take(2).Where(l => l.Target.StartsWith("https://www.pezhvakacademy.com/Fa/Edu/", StringComparison.Ordinal)).ToList();
@@ -172,25 +181,10 @@ public sealed partial class SiteRenderer
             var container = intro;
             intro = Add(container, "div");
             intro.Id = "class-list";
-            var worlds = Add(intro, "div", "worlds instruments");
-            foreach (var p in Selected(section))
-            {
-                var a = Add(worlds, "a");
-                a.SetAttribute("href", prefix + p.Url);
-                if (Media(p.Cover))
-                {
-                    var image = Add(a, "img");
-                    Image(image, p.Cover, p.Alt);
-                    image.SetAttribute("loading", "lazy");
-                    image.SetAttribute("width", "1200");
-                    image.SetAttribute("height", "800");
-                }
-                Add(a, "strong", text: p.Title);
-                Arrow(Add(a, "span", text: p.Kind == "instrument" ? "بشنو و بنواز" : "بیشتر بخوان"));
-            }
-            if (worlds.ChildElementCount == 0) worlds.Remove();
+            if (section.Families is { } families) InstrumentFamilies(intro, families, designs);
+            else InstrumentCards(intro, section);
             var rest = section.Links.Skip(modes.Count).ToList();
-            if (section.Items.Contains("setar") && pages.ContainsKey("setar"))
+            if (section.Families == null && section.Items.Contains("setar") && pages.ContainsKey("setar"))
                 rest.RemoveAll(l => l.Target == "https://www.pezhvakacademy.com/Fa/ClassDetails/7/سه-تار/");
             var catalog = rest.LastOrDefault();
             if (modes.Count == 2 && catalog?.Target == modes[0].Target)
@@ -211,6 +205,27 @@ public sealed partial class SiteRenderer
                 free.Id = "free-lessons";
                 Cards(Add(free, "ul", "story-grid"), lessons);
             }
+        }
+
+        private void InstrumentCards(IElement intro, Section section)
+        {
+            var worlds = Add(intro, "div", "worlds instruments");
+            foreach (var p in Selected(section))
+            {
+                var a = Add(worlds, "a");
+                a.SetAttribute("href", prefix + p.Url);
+                if (Media(p.Cover))
+                {
+                    var image = Add(a, "img");
+                    Image(image, p.Cover, p.Alt);
+                    image.SetAttribute("loading", "lazy");
+                    image.SetAttribute("width", "1200");
+                    image.SetAttribute("height", "800");
+                }
+                Add(a, "strong", text: p.Title);
+                Arrow(Add(a, "span", text: p.Kind == "instrument" ? "بشنو و بنواز" : "بیشتر بخوان"));
+            }
+            if (worlds.ChildElementCount == 0) worlds.Remove();
         }
 
         private IElement Paths(IElement parent, IEnumerable<Link> links, bool teachers = false)

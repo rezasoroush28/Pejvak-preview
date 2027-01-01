@@ -11,6 +11,23 @@ public static class SiteRules
 
     static bool Id(string id) => id.Length is > 0 and <= 80 && Regex.IsMatch(id, @"\A[a-z0-9][a-z0-9-]*\z");
     static bool Color(string color) => Regex.IsMatch(color, @"\A#[0-9a-fA-F]{6}\z");
+    internal static bool FamilyTheme(string theme) => theme is "" or "pluck" or "keys" or "bow" or "beat" or "air";
+
+    internal static string AsciiPhone(string value) => string.Concat(value.Select(c => c switch
+    {
+        >= '۰' and <= '۹' => (char)('0' + c - '۰'),
+        >= '٠' and <= '٩' => (char)('0' + c - '٠'),
+        _ => c
+    }));
+
+    internal static string? DialNumber(string value)
+    {
+        if (value.Length > 40) return null;
+        var number = AsciiPhone(value).Trim();
+        if (!Regex.IsMatch(number, @"\A\+?[0-9() -]+\z")) return null;
+        var dial = Regex.Replace(number, @"[() -]", "");
+        return Regex.IsMatch(dial, @"\A\+?[0-9]{7,15}\z") ? dial : null;
+    }
     static bool Target(string target, HashSet<string> pages, HashSet<string> sections)
     {
         if (target is "/" or "/magazine/" or "#contact" or "#home" or "#guide" or "#adults" or "#orff") return true;
@@ -31,6 +48,7 @@ public static class SiteRules
             "نوع یا ارتفاع بخش آغازین معتبر نیست.");
         Check(!string.IsNullOrWhiteSpace(b.Name) && new[] { b.Title, b.Slogan, b.Name, b.Subtitle }.All(s => s.Length <= 250), "متن نشان یا شعار معتبر نیست.");
         Check(Color(b.Background) && Color(b.Accent) && Color(b.Color), "رنگ‌های بخش آغازین را بررسی کنید.");
+        Check(b.FooterPhone == "" || DialNumber(b.FooterPhone) != null, "شمارهٔ تماس اصلی باید ۷ تا ۱۵ رقم داشته باشد.");
         Check(Picture(b.Image) && Picture(b.Logo) && (!publish || b.Hero != "image" || b.Image != ""), "تصویر نشان یا بخش آغازین را بررسی کنید.");
         // JSON nullability checks do not cover collection elements.
         Check(!site.Pages.Contains(null!) && !site.Sections.Contains(null!), "صفحه یا بخش خالی است.");
@@ -40,8 +58,24 @@ public static class SiteRules
         Check(site.Pages.Count <= 1000 && site.Sections.Count <= 100, "تعداد صفحه‌ها یا بخش‌ها بیش از حد مجاز است.");
         var byId = site.Pages.ToDictionary(p => p.Id);
         foreach (var section in site.Sections)
+        {
             Check(section.Lessons.Distinct().Count() == section.Lessons.Count && section.Lessons.All(id => id != null && byId.GetValueOrDefault(id)?.Kind == "lesson"),
                 "فهرست آموزش‌های رایگان شامل درس نامعتبر یا تکراری است.");
+            if (section.Families is not { } families) continue;
+            Check(families.Count <= 30, "هر بخش حداکثر ۳۰ خانوادهٔ ساز دارد.");
+            foreach (var family in families)
+            {
+                if (family == null) throw new ArgumentException("مشخصات خانوادهٔ ساز را کامل کنید.");
+                Check(!string.IsNullOrWhiteSpace(family.Title) && family.Title.Length <= 150 && FamilyTheme(family.Theme)
+                    && (family.Ink == "" || Color(family.Ink)) && (family.Wash == "" || Color(family.Wash)) && family.Courses.Count <= 60,
+                    "نام، طرح یا رنگ خانوادهٔ ساز را بررسی کنید.");
+                foreach (var course in family.Courses)
+                    Check(course != null && !string.IsNullOrWhiteSpace(course.Title) && course.Title.Length <= 150
+                        && course.Target.Length <= 2048 && Target(course.Target, pages, sections) && Picture(course.Image)
+                        && (course.Practice == "" || byId.GetValueOrDefault(course.Practice)?.Kind == "instrument"),
+                        $"نام، پیوند یا تصویر سازهای «{family.Title}» را بررسی کنید.");
+            }
+        }
         var paths = new HashSet<string>();
         foreach (var p in site.Pages)
         {

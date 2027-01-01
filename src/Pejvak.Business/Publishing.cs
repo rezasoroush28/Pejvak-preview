@@ -30,6 +30,7 @@ public sealed class StaleRevision : Exception;
 public sealed class Publishing(SiteDb db, SiteRenderer renderer, Catalog media, LessonVideos videos)
 {
     public LessonVideos Videos => videos;
+    public HomeTemplateDefaults TemplateDefaults() => renderer.TemplateDefaults();
     public IQueryable<Revision> Latest => db.Revisions.AsNoTracking().OrderByDescending(r => r.Version);
     public IQueryable<Revision> Published => Latest.Where(r => r.Action == "publish");
 

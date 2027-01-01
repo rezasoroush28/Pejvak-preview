@@ -24,6 +24,7 @@ public sealed class Brand
     public string Hero { get; set; } = "musical";
     public int Height { get; set; } = 78;
     public string Image { get; set; } = "";
+    public string FooterPhone { get; set; } = "";
 }
 
 public sealed class Link
@@ -52,6 +53,26 @@ public sealed class Section : Block
 {
     public string Id { get; set; } = "";
     public List<string> Lessons { get; set; } = [];
+    public List<InstrumentFamily>? Families { get; set; }
+}
+
+public sealed class InstrumentFamily
+{
+    public string Title { get; set; } = "";
+    public string Theme { get; set; } = "";
+    public string Ink { get; set; } = "";
+    public string Wash { get; set; } = "";
+    public bool Visible { get; set; } = true;
+    public List<InstrumentCourse> Courses { get; set; } = [];
+}
+
+public sealed class InstrumentCourse
+{
+    public string Title { get; set; } = "";
+    public string Target { get; set; } = "";
+    public string Image { get; set; } = "";
+    public string Practice { get; set; } = "";
+    public bool Visible { get; set; } = true;
 }
 
 public sealed class Lesson

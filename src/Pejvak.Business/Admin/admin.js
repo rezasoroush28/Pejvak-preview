@@ -26,6 +26,7 @@
   const tools = { piano: 'پیانو', guitar: 'گیتار' };
   const heroes = { musical: 'موسیقایی', image: 'تصویری', plain: 'ساده', ...tools };
   const fonts = { 'Pejvak Siah': 'پژواک سیاه', Vazirmatn: 'وزیرمتن', Shabnam: 'شبنم' };
+  const familyThemes = { '': 'ساده', pluck: 'زهی مضرابی', keys: 'کلاویه‌ای', bow: 'زهی آرشه‌ای', beat: 'کوبه‌ای', air: 'بادی' };
   const mediaTypes = { image: 'تصویر', audio: 'صدا', video: 'ویدیو' };
   const views = { home: 'صفحهٔ اصلی', pages: 'صفحه‌ها', media: 'رسانه‌ها', brand: 'هویت و نمای آغازین', links: 'منو و دکمه‌ها', history: 'تاریخچه' };
   const icons = {
@@ -52,6 +53,7 @@
   let state, site, baseline, busy = false, dirty = false, conflict = false;
   let view = 'home', pageIndex = 0, expanded = null, toastTimer;
   let picker = '', editingMedia = null;
+  const openFamilies = new WeakSet();
   const filters = { pages: { query: '', kind: '', visible: '' }, media: { query: '', kind: '', tag: '' } };
 
   function button(action, label, symbol = '', css = '', path = '', index = '', attrs = '') {
@@ -115,13 +117,18 @@
       </g></svg>`;
   }
   function brandView() {
-    return heading(views.brand, 'نشان، رنگ‌ها و نخستین نمای سایت را تنظیم کنید.') +
+    const defaults = state.templateDefaults.brand;
+    return heading(views.brand, 'نشان، رنگ‌ها و نخستین نمای سایت را تنظیم کنید.',
+      button('brand-defaults', 'بارگذاری پیش‌فرض طرح ۰۷', 'history')) +
       `<div class="brand-grid"><div class="stack">${panel('هویت آموزشگاه',
         `<div class="grid">${field('brand.name', 'نام')}${field('brand.subtitle', 'زیرعنوان')}</div>${asset('brand.logo', 'نشان آموزشگاه')}`)}
       ${panel('نمای آغازین', `<div class="grid">${field('brand.title', 'عنوان اصلی')}${field('brand.slogan', 'شعار')}
         ${select('brand.hero', 'نوع نمایش', heroes)}${field('brand.height', 'درصد ارتفاع صفحه', 'number', 'min="30" max="100"', 'از ۳۰ تا ۱۰۰')}</div>
         ${asset('brand.image', 'تصویر پس‌زمینه')}`)}
-      ${panel('قلم و رنگ', `${select('brand.font', 'قلم عنوان', fonts)}<div class="grid colors">${color('brand.background', 'پس‌زمینه')}${color('brand.color', 'متن')}${color('brand.accent', 'تأکید')}</div>`)}</div>
+      ${panel('قلم و رنگ', `${select('brand.font', 'قلم عنوان', fonts)}<div class="grid colors">${color('brand.background', 'پس‌زمینه')}${color('brand.color', 'متن')}${color('brand.accent', 'تأکید')}</div>`)}
+      ${panel('تماس در پایین صفحه', field('brand.footerPhone', 'شمارهٔ تماس اصلی', 'tel',
+        `dir="ltr" maxlength="40" placeholder="${escape(defaults.footerPhone)}"`,
+        `پیش‌فرض طرح: <bdi>${escape(defaults.footerPhone)}</bdi>. برای استفاده از پیش‌فرض، شماره را خالی بگذارید.`))}</div>
       <div class="card sample-box"><div id="sample">${heroSample()}</div><p>نمونهٔ رنگ و نوشته‌ها</p></div></div>`;
   }
   function order(path, index, indices) {
@@ -139,19 +146,56 @@
       ${button('remove', 'حذف', 'remove', 'square ghost danger', path, i)}</div>`;
   }
   const destinations = { '/': 'صفحهٔ اصلی', '/magazine/': 'آرشیو مجله', '#home': 'بالای صفحه', '#contact': 'تماس', '#guide': 'راهنما', '#adults': 'بزرگسالان', '#orff': 'ارف' };
-  function linkList(path) {
+  function destinationOptions() {
     const targets = { ...destinations };
     for (const s of site.sections) targets['#' + s.id] = `بخش: ${s.title || sectionKinds[s.kind]} (#${s.id})`;
     for (const p of site.pages) targets['page:' + p.id] = `صفحه: ${p.title || p.slug}${p.visible ? '' : ' (پنهان)'}`;
+    return targets;
+  }
+  function destination(path, targets) {
+    const value = get(path);
+    const custom = !Object.hasOwn(targets, value);
+    return `<label>مقصد<select data-target="${path}">${options({ ...targets, custom: 'وب‌سایت یا تلفن' }, custom ? 'custom' : value)}</select></label>
+      ${custom ? field(path, 'نشانی یا تلفن', 'text', 'dir="ltr" maxlength="2048" placeholder="https://… / tel:+98…"') : ''}`;
+  }
+  function linkList(path) {
+    const targets = destinationOptions();
     return `<div class="stack links">${get(path).map((link, i) => {
       const key = `${path}.${i}`;
-      const custom = !Object.hasOwn(targets, link.target);
       return `<div class="subcard stack"><div class="between"><strong>${fa(i + 1)} · ${link.visible ? 'نمایان' : 'پنهان'}</strong>${controls(path, i)}</div>
         <div class="grid link-grid">${field(key + '.label', 'متن پیوند', 'text', 'maxlength="150"')}
-        <label>مقصد<select data-target="${key}.target">${options({ ...targets, custom: 'وب‌سایت یا تلفن' }, custom ? 'custom' : link.target)}</select></label>
-        ${select(key + '.style', 'ظاهر', { plain: 'متنی', outline: 'دورخط', primary: 'توپر' })}</div>
-        ${custom ? field(key + '.target', 'نشانی یا تلفن', 'text', 'dir="ltr" placeholder="https://… / tel:+98…"') : ''}</div>`;
+        ${select(key + '.style', 'ظاهر', { plain: 'متنی', outline: 'دورخط', primary: 'توپر' })}
+        ${destination(key + '.target', targets)}</div></div>`;
     }).join('')}${button('link', 'افزودن پیوند', 'plus', 'add', path)}</div>`;
+  }
+  function familyFields(sectionPath) {
+    const path = sectionPath + '.families';
+    const families = get(path);
+    const load = button('family-defaults', families ? 'بازنشانی از طرح ۰۷' : 'بارگذاری خانواده‌های طرح ۰۷', 'history', '', sectionPath);
+    if (!families) return `<div class="stack"><h3>خانواده‌های ساز</h3>
+      <p class="hint">طرح ۰۷ سازها را بر اساس خانواده نمایش می‌دهد. می‌توانید آن را در پیش‌نویس بررسی کنید.</p>${load}</div>`;
+    const targets = destinationOptions();
+    const practice = { '': 'بدون پیوند تمرین' };
+    for (const p of site.pages) if (p.kind === 'instrument')
+      practice[p.id] = p.title + (p.visible ? '' : ' (پنهان)');
+    return `<div class="stack"><div class="between"><h3>خانواده‌های ساز</h3>${load}</div>
+      ${families.map((family, i) => {
+        const key = `${path}.${i}`;
+        const courses = key + '.courses';
+        return `<details class="subcard family-editor" data-family-editor="${key}" ${openFamilies.has(family) ? 'open' : ''}><summary>${escape(family.title || 'خانوادهٔ تازه')} · ${fa(family.courses.length)} ساز · ${family.visible ? 'نمایان' : 'پنهان'}</summary>
+          <div class="stack"><div class="between"><strong>خانوادهٔ ${fa(i + 1)}</strong>${controls(path, i)}</div>
+            <div class="grid">${field(key + '.title', 'نام خانواده', 'text', 'maxlength="150"')}
+            ${select(key + '.theme', 'نقش و نشان خانواده', familyThemes)}
+            ${color(key + '.ink', 'رنگ نوشته و نشان')}${color(key + '.wash', 'رنگ پس‌زمینه')}</div>
+            ${family.courses.map((course, j) => {
+              const row = `${courses}.${j}`;
+              return `<div class="subcard stack"><div class="between"><strong>${escape(course.title || 'ساز تازه')} · ${course.visible ? 'نمایان' : 'پنهان'}</strong>${controls(courses, j)}</div>
+              ${field(row + '.title', 'نام ساز', 'text', 'maxlength="150"')}${destination(row + '.target', targets)}
+              ${select(row + '.practice', 'صفحهٔ بشنو و بنواز', practice)}${asset(row + '.image', 'تصویر ساز')}</div>`;
+            }).join('')}
+            ${button('add-instrument', 'افزودن ساز', 'plus', 'add', courses, '', family.courses.length >= 60 ? 'disabled' : '')}</div></details>`;
+      }).join('')}
+      ${button('add-family', 'افزودن خانواده', 'plus', 'add', path, '', families.length >= 30 ? 'disabled' : '')}</div>`;
   }
   function linksView() {
     return heading(views.links, 'ترتیب، مقصد و ظاهر هر پیوند را مشخص کنید.') +
@@ -186,7 +230,8 @@
       ${field(path + '.text', 'متن', 'textarea', 'rows="4"')}
       ${asset(path + '.media', 'تصویر، صدا یا ویدیو')}
       ${select(path + '.tool', 'ساز تعاملی', { '': 'بدون ساز', ...tools, setar: 'سه‌تار' })}
-      ${references(path + '.items', block.kind)}
+      ${section && block.kind === 'courses' ? familyFields(path) : ''}
+      ${block.kind === 'courses' && block.families ? '' : references(path + '.items', block.kind)}
       ${section && block.kind === 'courses' ? references(path + '.lessons', 'lessons') : ''}
       <div class="grid">${color(path + '.background', 'پس‌زمینه')}${color(path + '.color', 'متن')}</div>
       <h3>پیوندها و دکمه‌ها</h3>${linkList(path + '.links')}
@@ -485,6 +530,9 @@
     if (!Number.isInteger(b.height) || b.height < 30 || b.height > 100) return 'ارتفاع نمای آغازین باید عددی بین ۳۰ و ۱۰۰ باشد.';
     if (![b.color, b.background, b.accent].every(validColor)) return 'رنگ‌های هویت را با شش رقم و علامت # وارد کنید.';
     if (b.hero === 'image' && !b.image) return 'برای نمای تصویری یک تصویر انتخاب کنید.';
+    const phone = b.footerPhone.trim().replace(/[۰-۹٠-٩]/g, digit => String(digit.charCodeAt(0) & 15));
+    if (b.footerPhone && (!/^\+?[\d() -]+$/.test(phone) || !/^\+?\d{7,15}$/.test(phone.replace(/[() -]/g, ''))))
+      return 'شمارهٔ تماس اصلی باید ۷ تا ۱۵ رقم داشته باشد.';
     const slugs = new Set();
     const pages = new Map(site.pages.map(p => [p.id, p]));
     for (const [i, p] of site.pages.entries()) {
@@ -502,9 +550,20 @@
       if ([block.background, block.color].some(c => c && !validColor(c))) return `رنگ «${block.title || sectionKinds[block.kind]}» معتبر نیست.`;
     }
     const internal = new Set([...Object.keys(destinations), ...site.sections.map(s => '#' + s.id), ...site.pages.map(p => 'page:' + p.id)]);
+    const validTarget = target => internal.has(target) || /^(https:\/\/[^\s/]+\S*|tel:\+?[\d ()-]+)$/i.test(target);
     for (const link of [...site.menu, ...site.buttons, ...blocks.flatMap(block => block.links)]) {
       if (!link.label.trim()) return `متن پیوند «${link.target}» را وارد کنید.`;
-      if (!internal.has(link.target) && !/^(https:\/\/[^\s/]+\S*|tel:\+?[\d ()-]+)$/.test(link.target)) return `مقصد پیوند «${link.label}» باید داخلی، https:// یا tel: باشد.`;
+      if (!validTarget(link.target)) return `مقصد پیوند «${link.label}» باید داخلی، https:// یا tel: باشد.`;
+    }
+    for (const section of site.sections) {
+      for (const family of section.families || []) {
+        if (!family.title.trim()) return 'برای هر خانوادهٔ ساز یک نام بنویسید.';
+        if ([family.ink, family.wash].some(c => c && !validColor(c))) return `رنگ خانوادهٔ «${family.title}» معتبر نیست.`;
+        for (const course of family.courses) {
+          if (!course.title.trim()) return `نام ساز را در خانوادهٔ «${family.title}» وارد کنید.`;
+          if (!validTarget(course.target)) return `مقصد دورهٔ «${course.title}» را بررسی کنید.`;
+        }
+      }
     }
     return '';
   }
@@ -672,6 +731,23 @@
   function newBlock(kind) {
     return { kind, title: '', text: '', visible: true, media: '', background: '', color: '', links: [], items: [], tool: kind === 'tool' ? 'piano' : '' };
   }
+  async function loadFamilyDefaults(path) {
+    const section = get(path);
+    const title = section.families ? 'بازنشانی خانواده‌های ساز؟' : 'بارگذاری خانواده‌های طرح ۰۷؟';
+    if (!await ask(title, 'گروه‌ها و سازهای طرح ۰۷ در این پیش‌نویس جای می‌گیرند. برای دیدن نتیجه از پیش‌نمایش استفاده کنید.', 'بارگذاری در پیش‌نویس')) return;
+    const { families, legacyCourseLinks } = state.templateDefaults;
+    const instruments = new Set(site.pages.filter(p => p.kind === 'instrument').map(p => p.id));
+    if (!section.families) {
+      section.links = section.links.filter(link => !legacyCourseLinks.some(old =>
+        old.target === link.target && old.label === link.label && old.style === link.style && old.visible === link.visible));
+    }
+    section.families = structuredClone(families);
+    for (const family of section.families)
+      for (const course of family.courses) if (!instruments.has(course.practice)) course.practice = '';
+    changed();
+    $(`[data-action="family-defaults"][data-path="${path}"]`).focus();
+    toast('خانواده‌های طرح ۰۷ در ویرایشگر بارگذاری شدند. پیش‌نویس را بررسی و ذخیره کنید.');
+  }
   async function importExamples() {
     if (conflict) return notice(conflictMessage);
     await run(async () => {
@@ -728,11 +804,16 @@
       if (p.lesson.instrument === id && replacement?.kind !== 'instrument') fields.push([p.lesson, 'instrument']);
       if (p.lesson.course === id && !canLink(p, replacement)) fields.push([p.lesson, 'course']);
     }
+    if (replacement?.kind !== 'instrument')
+      for (const s of site.sections)
+        for (const family of s.families || [])
+          for (const course of family.courses)
+            if (course.practice === id) fields.push([course, 'practice']);
     const sections = replacement?.kind === 'lesson' ? [] : site.sections.filter(s => s.lessons?.includes(id));
     return { fields, sections };
   }
   function clearLessonLinks(id, { fields, sections }) {
-    for (const [lesson, key] of fields) lesson[key] = '';
+    for (const [item, key] of fields) item[key] = '';
     for (const section of sections) section.lessons = section.lessons.filter(item => item !== id);
   }
   async function changeLesson(input, path) {
@@ -784,6 +865,9 @@
       for (const list of [site.menu, site.buttons, ...blocks.map(b => b.links)]) {
         for (let i = list.length - 1; i >= 0; i--) if (list[i].target === target) list.splice(i, 1);
       }
+      for (const section of site.sections)
+        for (const family of section.families || [])
+          family.courses = family.courses.filter(course => course.target !== target);
       if (page) {
         for (const block of blocks) block.items = block.items.filter(id => id !== item.id);
         clearLessonLinks(item.id, lessonLinks(item.id));
@@ -858,6 +942,27 @@
         changed();
         $(`[data-field="${path}.${get(path).length - 1}.label"]`).focus();
         return;
+      case 'brand-defaults':
+        if (!await ask('بازنشانی هویت و شمارهٔ تماس؟',
+          'هویت، نمای آغازین و شمارهٔ اصلی از طرح ۰۷ در این پیش‌نویس بارگذاری می‌شوند.', 'بارگذاری در پیش‌نویس')) return;
+        site.brand = structuredClone(state.templateDefaults.brand);
+        changed();
+        $('[data-action="brand-defaults"]').focus();
+        return;
+      case 'family-defaults': return loadFamilyDefaults(path);
+      case 'add-family': {
+        const family = { title: '', theme: '', ink: '', wash: '', visible: true, courses: [] };
+        get(path).push(family);
+        openFamilies.add(family);
+        changed();
+        $(`[data-field="${path}.${get(path).length - 1}.title"]`).focus();
+        return;
+      }
+      case 'add-instrument':
+        get(path).push({ title: '', target: '/', image: '', practice: '', visible: true });
+        changed();
+        $(`[data-field="${path}.${get(path).length - 1}.title"]`).focus();
+        return;
       case 'block':
         expanded = newBlock(btn.previousElementSibling.value);
         if (path === 'sections') {
@@ -925,6 +1030,13 @@
     }
     changed();
   });
+  editor.addEventListener('toggle', event => {
+    const details = event.target;
+    if (!details.isConnected || !details.dataset.familyEditor) return;
+    const family = get(details.dataset.familyEditor);
+    if (details.open) openFamilies.add(family);
+    else openFamilies.delete(family);
+  }, true);
   document.addEventListener('input', event => {
     const input = event.target;
     const { field: path, filter, swatch, target, reference } = input.dataset;

@@ -3,6 +3,8 @@ using AngleSharp.Html.Parser;
 
 namespace Pejvak.Business;
 
+public sealed record HomeTemplateDefaults(Brand Brand, List<InstrumentFamily> Families, List<Link> LegacyCourseLinks);
+
 public sealed partial class SiteRenderer
 {
     // These are the only detail templates. Neither the request path nor a saved slug is a filename.
@@ -31,38 +33,104 @@ public sealed partial class SiteRenderer
 
     private static string CopyLine(IElement node) => node.TextContent.Trim().ReplaceLineEndings(" ");
 
+    private const string PrimaryPhone = "footer#contact address a[href^='tel:']";
+
+    private static int HeroHeight(IDocument home) => int.Parse(home.QuerySelector("#home")!
+        .GetAttribute("data-cms-hero-height")!, System.Globalization.CultureInfo.InvariantCulture);
+
+    private static string Text(IParentNode template, string selector) =>
+        template.QuerySelector(selector)!.TextContent.Trim();
+
+    private static string StyleValue(IElement element, string name)
+    {
+        foreach (var declaration in (element.GetAttribute("style") ?? "").Split(';'))
+        {
+            var separator = declaration.IndexOf(':');
+            if (separator >= 0 && declaration[..separator].Trim() == name)
+                return declaration[(separator + 1)..].Trim();
+        }
+        return "";
+    }
+
+    public HomeTemplateDefaults TemplateDefaults()
+    {
+        using var home = Template("");
+        return TemplateDefaults(home);
+    }
+
+    private static HomeTemplateDefaults TemplateDefaults(IDocument home)
+    {
+        var document = home.DocumentElement!;
+        var brand = new Brand
+        {
+            Name = Text(home, "#home .identity span"),
+            Subtitle = Text(home, "#home .identity small"),
+            Title = Text(home, "#title span"),
+            Slogan = Text(home, "#title span + span"),
+            Logo = "/" + home.QuerySelector("#home .identity img")!.GetAttribute("src")!.TrimStart('/'),
+            Font = StyleValue(document, "--cms-font").Trim('\'', '"'),
+            Background = StyleValue(document, "--forest"),
+            Color = StyleValue(document, "--ivory"),
+            Accent = StyleValue(document, "--mint"),
+            Hero = home.QuerySelector("#surface") != null ? "musical" : "plain",
+            Height = HeroHeight(home),
+            FooterPhone = Text(home, PrimaryPhone)
+        };
+        var families = home.QuerySelectorAll(".courses details[data-family]").Select(node => new InstrumentFamily
+        {
+            Title = Text(node, "summary strong"),
+            Theme = node.GetAttribute("data-family")!,
+            Ink = StyleValue(node, "--ink"),
+            Wash = StyleValue(node, "--wash"),
+            Courses = node.QuerySelectorAll("li").Select(row =>
+            {
+                var practice = row.QuerySelector(".play-link")?.GetAttribute("href");
+                return new InstrumentCourse
+                {
+                    Title = Text(row, "a strong"),
+                    Target = row.QuerySelector("a")!.GetAttribute("href")!,
+                    Image = row.QuerySelector("a img")!.GetAttribute("src")!,
+                    Practice = practice?.Trim('/').Split('/').Last() ?? ""
+                };
+            }).ToList()
+        }).ToList();
+        return new(brand, families, HomeLinks(home, ".courses .paths.instruments a"));
+    }
+
+    private static List<Link> HomeLinks(IDocument home, string selector) => home.QuerySelectorAll(selector).Select(a => new Link
+    {
+        Label = a.QuerySelector("small") is { } sub
+            ? a.FirstChild!.TextContent.Trim() + " | " + sub.TextContent : a.TextContent.Trim(),
+        Target = a.GetAttribute("href") switch
+        {
+            "magazine/index.html" => "/magazine/",
+            "#course-list" => "#courses",
+            var href => href!
+        },
+        Style = a.Id switch
+        {
+            "learn" => "primary", "discover" => "outline",
+            _ => a.ClassList.Contains("cta") || a.ParentElement!.ClassList.Contains("journal-head")
+                ? "primary" : "plain"
+        }
+    }).ToList();
+
     public Site Seed()
     {
         using var home = Template("");
         using var archive = Template("magazine");
         if (home.QuerySelector("#lookup label") == null || home.QuerySelector(".paths05") == null)
             throw new InvalidDataException("Edition/index.html is not the Pejvak homepage. Clean and rebuild the Web project.");
-        List<Link> Links(string selector) => home.QuerySelectorAll(selector).Select(a => new Link
-        {
-            Label = a.QuerySelector("small") is { } sub
-                ? a.FirstChild!.TextContent.Trim() + " | " + sub.TextContent : a.TextContent.Trim(),
-            Target = a.GetAttribute("href") switch
-            {
-                "magazine/index.html" => "/magazine/",
-                "#course-list" => "#courses",
-                var href => href!
-            },
-            Style = a.Id switch
-            {
-                "learn" => "primary", "discover" => "outline",
-                _ => a.ClassList.Contains("cta") || a.ParentElement!.ClassList.Contains("journal-head")
-                    ? "primary" : "plain"
-            }
-        }).ToList();
-
+        var defaults = TemplateDefaults(home);
         var site = new Site
         {
-            Menu = [.. Links("#navigation nav a"), .. Links("#links a[href*='/Student/Login']")],
-            Buttons = Links(".paths05 a")
+            Brand = defaults.Brand,
+            Menu = [.. HomeLinks(home, "#navigation nav a"), .. HomeLinks(home, "#links a[href*='/Student/Login']")],
+            Buttons = HomeLinks(home, ".paths05 a")
         };
         foreach (var node in home.QuerySelectorAll("main > section.pad"))
         {
-            var kind = node.ClassList.First();
+            var kind = node.ClassList.First(name => name != "pad");
             site.Sections.Add(new Section
             {
                 Id = node.Id!, Kind = kind, Title = node.QuerySelector("h2")!.TextContent,
@@ -71,9 +139,10 @@ public sealed partial class SiteRenderer
                 {
                     "courses" => ["piano", "guitar", "setar"], "children" => ["under-seven", "seven-plus"], _ => []
                 },
-                Links = Links(kind switch
+                Families = kind == "courses" ? defaults.Families : null,
+                Links = HomeLinks(home, kind switch
                 {
-                    "courses" => ".modes a, .paths.instruments a, #catalog",
+                    "courses" => ".modes a, #catalog",
                     "journal" => ".journal-head a",
                     "events" => ".events > div > a",
                     _ => $"#{node.Id} a"
@@ -124,7 +193,7 @@ public sealed partial class SiteRenderer
         {
             Id = id, Slug = "children/" + id, Kind = "children", Title = title, Summary = summary,
             Blocks = [new() { Title = "بازی با ریتم", Text = "نام کودکتان را به هجاها تقسیم کنید و برای هر هجا یک ضربه بزنید.",
-                Links = Links(".children .links a") }]
+                Links = HomeLinks(home, ".children .links a") }]
         };
     }
 }
